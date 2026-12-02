@@ -44,3 +44,14 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+
+  # Keeps the nixpkgs pin in flake.lock current (the toolchain of flake.nix). Not auto-merged: a new
+  # nixpkgs can change tool versions, so a human reviews it and the WASM reproducibility jobs must pass.
+  - package-ecosystem: nix
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: build
+      include: scope
