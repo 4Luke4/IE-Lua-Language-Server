@@ -1,7 +1,6 @@
 # CLAUDE.md — VS Code Extension Project
 
 > Project memory for Claude Code. Read this file fully before making changes.
-> Scoped rules live in `.claude/rules/`; reusable workflows live in `.claude/commands/`.
 
 ---
 
@@ -145,7 +144,6 @@ esbuild does **not** type-check. Always run `npm run check-types` — a green bu
 - Transport: IPC. Server module path resolved with `context.asAbsolutePath('dist/server/server.js')`.
 - Only advertise capabilities that are actually implemented.
 - Debug the server with `--inspect=6009` via the `debug` server options.
-- Full details: `.claude/rules/language-server.md`.
 - **Engine facts come from IESDP** (checked against the 2.6.6.0 and 2.7.3.0 executables), never from guesses:
   [MENU format](https://gibberlings3.github.io/iesdp/file_formats/ie_formats/menu_v1.htm) (lexer, grammar,
   which properties are Lua and the exact text compiled for them: see `src/server/validation/menu*.ts`) and
