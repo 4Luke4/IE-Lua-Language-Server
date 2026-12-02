@@ -57,9 +57,25 @@ npm may report that `esbuild` and `@vscode/vsce-sign` have install scripts that 
 is needed: esbuild works from its platform package, and vsce-sign is only used for Marketplace
 signing, which this project never does. Leave them unapproved.
 
-`package.json` `overrides` forces `serialize-javascript` ^7.1.3 inside `@vscode/test-cli`, whose
-mocha 11 still asks for the vulnerable 6.x (GHSA-5c6j-r48x-rmvq, GHSA-qj8w-gfj5-8c6v,
-GHSA-m5mm-p8h7-m29v). Remove the override once `@vscode/test-cli` depends on mocha 12 or later.
+`package.json` `overrides` forces three dev-tool dependencies, in the whole tree, whose dependents still ask for
+vulnerable releases:
+
+- `serialize-javascript` ^7.1.3, because the mocha 11 inside `@vscode/test-cli` still asks for the
+  vulnerable 6.x (GHSA-5c6j-r48x-rmvq, GHSA-qj8w-gfj5-8c6v, GHSA-m5mm-p8h7-m29v).
+- `minimatch` ^11.0.9 (GHSA-c859-jr93-m5j4, GHSA-g3hv-75wg-m249: every release from 7.4.0 to 11.0.7 is
+  affected, so no 9.x or 10.x line is safe). `vscode-languageclient` 12 already requires it; `@vscode/vsce`,
+  `mocha`, `test-exclude`, `eslint` and `glob` ask for older ones.
+- `glob` ^14.0.6 (GHSA-qxr8-q827-836c: 13.0.5 to 14.0.5 are affected). It is forced everywhere, not only
+  where 13.x was installed, because glob 10 does not work with minimatch 11 (`@vscode/l10n-dev export`
+  then finds no files, which `npm run check-l10n` reports).
+
+The overrides are flat on purpose: npm kept a stale nested `serialize-javascript` 6.x in the lockfile when
+nested and flat overrides were mixed.
+
+Remove an override once its dependents ask for a patched release on their own (for `serialize-javascript`:
+once `@vscode/test-cli` depends on mocha 12 or later). After changing any
+override, check that no vulnerable copy is left in `package-lock.json` (`npm audit`, plus
+`npm ls minimatch glob`) and run `npm run test:unit`, `npm run check-l10n` and `npm test`.
 
 Press <kbd>F5</kbd> in VS Code (**Run Extension**) to start an Extension Development Host with
 `test/fixtures/workspace` open. **Extension + Language Server** also attaches the debugger to the
