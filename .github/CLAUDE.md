@@ -38,7 +38,7 @@ Scoped notes for workflows, Dependabot and templates. The root `CLAUDE.md` still
 | `commitlint.yml` | PR, dispatch | Conventional Commits for commits and PR title (Dependabot exempt) |
 | `codeql.yml` | PR, push, weekly | code scanning (`actions`, `javascript-typescript`) |
 | `release.yml` | dispatch → PR; push of `VERSION` by a `chore(release):` merge | prepare release PR; publish GitHub release (environment `release`) |
-| `dependabot-automerge.yml` | Dependabot PR | auto-merge low-risk updates after required checks |
+| `dependabot-automerge.yml` | Dependabot PR | auto-merge low-risk updates after required checks; ends with a notice (not a failure) unless every commit is a verified Dependabot commit |
 | `eeex-docs-sync*.yml` | weekly, staggered | refresh `data/eeex/*.json` from the published EEex docs |
 | `stale.yml` | weekly | stale issues/PRs |
 
