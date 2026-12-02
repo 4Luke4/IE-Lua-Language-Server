@@ -13,13 +13,37 @@ the extension live in [`docs/CHANGELOG.vsix.md`](docs/CHANGELOG.vsix.md).
 
 ## [Unreleased]
 
+### Added
+
+- GitHub Codespaces / Dev Containers support (`.devcontainer/`): a ready-to-go environment that runs the same
+  Nix dev shell as CI. The Dependabot configuration also keeps the dev container up to date.
+
+### Security
+
+- Bundled language client and server libraries: `vscode-languageclient` 11.0.0 → 12.0.0,
+  `vscode-languageserver` 11.0.0 → 11.0.2 and `vscode-languageserver-protocol` 3.18.5 → 3.18.7. The new
+  client requires `minimatch` 11.0.9 or later, which fixes GHSA-c859-jr93-m5j4 (Dependabot alert #12).
+- Development tooling: `package.json` `overrides` force patched `minimatch` (^11.0.9, GHSA-c859-jr93-m5j4,
+  GHSA-g3hv-75wg-m249), `glob` (^14.0.6, GHSA-qxr8-q827-836c, Dependabot alert #10) and `serialize-javascript`
+  (^7.1.3) in the whole dependency tree. `npm audit` goes from 10 findings to 3 low ones, all one issue:
+  `jsdiff` GHSA-73rr-hh4g-fpgx in the mocha 11 of `@vscode/test-cli` (dev only, not a Dependabot alert; npm's
+  only offer is a breaking downgrade of `@vscode/test-cli`).
+
+### Fixed
+
+- The Dependabot auto-merge workflow no longer fails when a pull request has a commit that is not a verified
+  Dependabot commit; it ends with a notice explaining that a maintainer must merge the pull request.
+
 ### Changed
+
 
 - Development environment: a Nix flake (`flake.nix`, `flake.lock`) provides the pinned toolchain for local
   work and for every CI job that runs project tooling, and hk (`hk.pkl`) runs eslint, tsc, actionlint,
   nixfmt, the `CLAUDE.md` index check, commitlint and the unit tests as git hooks and in CI.
 - The root `CLAUDE.md` is now an index of scoped `CLAUDE.md` files (`src/client`, `src/server`, `test`,
   `scripts`, `third_party`, `.github`), checked by `npm run check-claude-index`. The `.claude/` folder was removed.
+- `CONTRIBUTING.md` documents how to regenerate `THIRD_PARTY_NOTICES.md` on a Dependabot pull request and the
+  dev container.
 - CI no longer uses `actions/setup-node`; the tsc and ESLint problem matchers are vendored in
   `.github/problem-matchers/`.
 
