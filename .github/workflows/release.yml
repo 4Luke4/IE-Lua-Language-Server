@@ -150,6 +150,7 @@ jobs:
           # only asset, so the downloads badge (all assets of all releases) counts VSIX downloads.
           hash="$(sha256sum "$vsix" | cut -d ' ' -f 1)"
           echo "SHA-256 of $vsix: $hash"
+          # shellcheck disable=SC2016 # the backticks are Markdown, not command substitution
           printf '\n**SHA-256** of `%s`: `%s`\n' "$vsix" "$hash" >> "$RUNNER_TEMP/notes.md"
       - name: Install-size badge matches the VSIX
         env:
