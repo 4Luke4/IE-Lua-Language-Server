@@ -5,14 +5,53 @@ and how releases work. By contributing you agree to the terms in [LICENSE.md](LI
 
 ## Setup
 
-Requirements: **Node.js 24** (see `.nvmrc`), npm, git, and VS Code 1.91 or later.
+The supported toolchain is the [Nix](https://nixos.org/download/) dev shell in [`flake.nix`](flake.nix)
+(pinned by `flake.lock`): Node.js 24, git, hk, pkl, actionlint, nixfmt and, on Linux, `xvfb-run`. CI runs
+every job in the same shell, so a check that passes there passes in CI. You need Nix with the `nix-command`
+and `flakes` experimental features enabled, git 2.54 or later is recommended, and VS Code 1.91 or later.
 
 ```sh
 git clone https://github.com/4Luke4/IE-Lua-Language-Server.git
 cd IE-Lua-Language-Server
+nix develop            # enters the shell and installs the git hooks (see below)
 npm ci
 git config commit.template .gitmessage
 ```
+
+Start VS Code from inside the shell too (`nix develop -c code .`), so that **Run Extension** (F5), the
+`watch` task and the integration tests find `node` and `npm`.
+
+Prefer not to type `nix develop` each time? With [direnv](https://direnv.net/), put `use flake` in a local
+`.envrc` (it is git-ignored). Run `git commit` from inside the shell (or with direnv): the hooks call
+the project's tools (`node`, `npx`, `nixfmt`) from the shell's `PATH`.
+
+| Shell | Use |
+| --- | --- |
+| `nix develop` | Everything, including hk, pkl, actionlint and nixfmt |
+| `nix develop .#native` | Same plus a C compiler, for `npm run luajit-differential` |
+| `nix develop .#ci`, `.#ci-native` | What CI jobs without linters use |
+
+Without Nix you need Node.js 24 (see `.nvmrc`), npm, git, GNU make, and the tools above on your `PATH`, and you
+install the hooks yourself (`hk install`). Nix is what CI verifies.
+
+### Git hooks
+
+[hk](https://hk.jdx.dev) runs the steps in [`hk.pkl`](hk.pkl). `nix develop` installs the hooks on entry
+(never in CI):
+
+| Hook | Steps |
+| --- | --- |
+| `pre-commit` | eslint, tsc, actionlint, nixfmt, `CLAUDE.md` index check |
+| `commit-msg` | commitlint (Conventional Commits) |
+| `pre-push` | `npm run test:unit` |
+
+Run the read-only checks on the whole repository with `hk check --all`, and apply fixes with `hk fix --all`.
+CI runs the same `hk check` (minus eslint and tsc, which have their own steps with annotations). To bypass the
+hooks once, use `HK=0 git commit` (CI still checks everything).
+
+After a change to `flake.nix`, run `nix flake check --all-systems`. Update the pinned toolchain with
+`nix flake update`, and keep the hk version in the `hk.pkl` package URLs equal to the one in
+`nix develop -c hk --version`.
 
 npm may report that `esbuild` and `@vscode/vsce-sign` have install scripts that were not run. Neither
 is needed: esbuild works from its platform package, and vsce-sign is only used for Marketplace
@@ -63,6 +102,7 @@ See [`CLAUDE.md`](CLAUDE.md) for the architecture rules.
 | `npm run test:unit` | Unit tests (plain Node.js) |
 | `npm test` | Integration tests in VS Code 1.91.0 and current stable (on Linux without a display: `xvfb-run -a npm test`) |
 | `npm run check-l10n` | Localization consistency check |
+| `npm run check-claude-index` | Every `CLAUDE.md` is linked from the index in the root `CLAUDE.md` |
 | `npm run package` | Production bundle |
 | `npm run notices` | Regenerate `THIRD_PARTY_NOTICES.md` (after `npm run package`) |
 | `npm run build:wasm` | Rebuild the Lua 5.2 WebAssembly module (needs Emscripten, see below) |
@@ -178,7 +218,7 @@ npm run lua-manual -- --check           # verify the committed file (CI does thi
 npm run lua-manual -- --compare-online  # audit: compare with https://www.lua.org/manual/5.2/
 ```
 
-Only the libraries the game engine opens are included (see CLAUDE.md, section 7). The converter
+Only the libraries the game engine opens are included (see src/server/CLAUDE.md, engine facts). The converter
 in `scripts/lua-manual/convert.mts` accepts exactly the HTML the manual uses and fails on anything
 else; its header lists the three places where Markdown cannot show the manual's formatting.
 

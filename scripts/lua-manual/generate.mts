@@ -11,7 +11,7 @@
 // compiler the extension embeds. The online manual is unversioned; the audit
 // option checks that it still agrees.
 //
-// Only the libraries the game engine opens are included (CLAUDE.md, section 7;
+// Only the libraries the game engine opens are included (src/server/CLAUDE.md, engine facts;
 // IESDP "Engine Lua globals"): the basic functions (§6.1), string (§6.4),
 // table (§6.5), math (§6.6), bit32 (§6.7) and debug (§6.10). Coroutines (§6.2),
 // modules (§6.3, including `require`), io (§6.8) and os (§6.9) are left out.
@@ -26,7 +26,7 @@ const output = join(root, 'data', 'lua52', 'manual.json');
 
 const MEMBER = `lua-${LUA_VERSION}/doc/manual.html`;
 const ONLINE_URL = 'https://www.lua.org/manual/5.2/manual.html';
-/** Links in the data point to the online manual, the URL plan.md names. */
+/** Links in the data point to the online manual, the URL specs.md names. */
 const BASE_URL = ONLINE_URL;
 
 /** The sections included, with the module table each one documents (none for the basic functions). */

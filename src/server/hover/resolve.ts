@@ -14,7 +14,7 @@
 //      debug; with LuaJIT, all of them but bit32, plus bit and jit), then EEex-Docs.
 //   4. Otherwise just a global, without documentation: also io, os, require
 //      and coroutine, which the engine does not provide (LuaJIT does, but they
-//      are not documented here, as plan.md scopes the help text).
+//      are not documented here, as specs.md scopes the help text).
 // - A field or method name, by what its receiver provably is (receiver.ts):
 //   - a global path, also through a local that aliases one (`local s = string`):
 //     library and EEex-Docs names (`string.format`, `_G.string.format`,

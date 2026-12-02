@@ -1,8 +1,6 @@
 # CLAUDE.md — VS Code Extension Project
 
 > Project memory for Claude Code. Read this file fully before making changes.
-> Scoped rules live in `.claude/rules/`; reusable workflows live in `.claude/commands/`.
-
 ---
 
 ## 1. Project Overview
@@ -16,7 +14,6 @@
 | Bundler | esbuild (two bundles: client + language server) |
 | Minimum VS Code | `^1.91.0` (see `engines.vscode` in `package.json`; required by `vscode-languageclient` ≥ 10) |
 | Distribution | Private — packaged as `.vsix`, **never published** to any marketplace |
-
 ---
 
 ## 2. Repository Layout
@@ -56,6 +53,8 @@
 ├── docs/editors/            # Setup guides for non-VS Code editors
 ├── dist/                    # esbuild output — generated, never edit
 ├── esbuild.mjs              # Build script
+├── flake.nix, flake.lock    # Nix dev shell (local and CI toolchain), pinned
+├── hk.pkl                   # Git hooks and shared checks (run by hk)
 ├── package.json             # Manifest: contributes, activationEvents, scripts
 ├── .vscodeignore            # Controls what ships in the VSIX
 └── .vscode-test.mjs         # Integration test configuration
@@ -63,14 +62,19 @@
 
 **Hard boundary:** `src/server/**` and `src/shared/**` must never import `vscode`.
 The server runs in a separate process where the `vscode` module does not exist.
-
 ---
 
 ## 3. Commands
 
+Run everything inside the Nix dev shell (`nix develop`, see CONTRIBUTING.md): it provides Node.js 24, hk, actionlint
+and the other tools, and installs the git hooks (`hk.pkl`: eslint, tsc, actionlint, nixfmt, CLAUDE.md index,
+commitlint, unit tests). Outside it, `node` and `npm` may be missing or wrong.
+
 | Task | Command |
 |---|---|
 | Install | `npm ci` |
+| All hook checks | `hk check --all` (read-only), `hk fix --all` |
+| Nix flake check | `nix flake check --all-systems` (after editing `flake.nix`) |
 | Build (dev) | `npm run compile` |
 | Watch | `npm run watch` |
 | Type-check | `npm run check-types` |
@@ -79,6 +83,7 @@ The server runs in a separate process where the `vscode` module does not exist.
 | Integration tests | `npm test` |
 | Production bundle | `npm run package` |
 | Localization check | `npm run check-l10n` |
+| CLAUDE.md index check | `npm run check-claude-index` |
 | Third-party notices | `npm run notices` (after `npm run package`; `-- --check` in CI) |
 | Rebuild Lua WASM | `npm run build:wasm` (needs pinned emsdk; see CONTRIBUTING.md) |
 | Rebuild LuaJIT WASM | `npm run build:wasm:luajit` (needs pinned emsdk and git; `-- --check` in CI) |
@@ -91,30 +96,32 @@ The server runs in a separate process where the `vscode` module does not exist.
 Run integration tests when touching activation, commands, configuration or the LSP wiring.
 
 esbuild does **not** type-check. Always run `npm run check-types` — a green build is not proof of correctness.
-
 ---
 
-## 4. Architecture Principles
+## 4. Index of scoped `CLAUDE.md` files
 
-1. **Lazy activation.** Rely on implicit activation from `contributes` (VS Code ≥ 1.74).
-   Add explicit `activationEvents` only when needed (e.g. `onLanguage:<id>`, `workspaceContains:`).
-   Never use `"*"`.
-2. **Everything is disposable.** Every `register*`, event listener, watcher and client goes into
-   `context.subscriptions`. `deactivate()` must return the `LanguageClient.stop()` promise.
-3. **Heavy work belongs in the server.** Parsing, indexing and diagnostics run in `src/server/`.
-   The client is a thin adapter: commands, UI, configuration, and starting the client.
-4. **Thin commands.** Command handlers validate input, call a pure function, and report the result.
-   Business logic lives in testable modules with no `vscode` dependency.
-5. **Typed configuration.** Read settings only through `src/client/config.ts`. Never call
-   `workspace.getConfiguration()` with string literals scattered across the codebase.
-6. **Workspace-agnostic.** Support multi-root workspaces, untitled documents, and non-`file:` URIs
-   (`vscode-remote:`, `vscode-vfs:`). Use `vscode.Uri` and `workspace.fs`, never raw `fs` paths, in the client.
-7. **Respect the user.** No unsolicited notifications. Use the `OutputChannel` (`LogOutputChannel`) for logs,
-   status bar or progress for long tasks, and `showErrorMessage` only for actionable errors.
+This file is the root of the instruction tree. Before editing under a directory below, read its
+`CLAUDE.md` too; nearer files add to (and, where they conflict, refine) this one.
+`npm run check-claude-index` fails if a `CLAUDE.md` exists that is not listed here, or a listed file is missing.
 
+| Path | Scope |
+|---|---|
+| [`src/client/CLAUDE.md`](src/client/CLAUDE.md) | Extension host: activation, commands, configuration, language client |
+| [`src/server/CLAUDE.md`](src/server/CLAUDE.md) | Language server: LSP wiring, pure analysis modules, engine facts |
+| [`test/CLAUDE.md`](test/CLAUDE.md) | Unit and integration tests, fixtures |
+| [`scripts/CLAUDE.md`](scripts/CLAUDE.md) | Repository tooling (`.mts`), generated data |
+| [`third_party/CLAUDE.md`](third_party/CLAUDE.md) | Vendored Lua 5.2 / LuaJIT WebAssembly builds |
+| [`.github/CLAUDE.md`](.github/CLAUDE.md) | Workflows, Dependabot, templates |
 ---
 
-## 5. Coding Standards
+## 5. Architecture in brief
+
+- **Heavy work belongs in the server** (`src/server/`): parsing, indexing, diagnostics. The client is a thin adapter.
+- Business logic lives in pure modules with no `vscode` and no LSP imports, so unit tests reach it directly.
+- Details by area: see the index above.
+---
+
+## 6. Coding Standards
 
 - `strict: true`; no `any` (use `unknown` + narrowing). No non-null `!` without a comment justifying it.
 - ES modules syntax in source; esbuild emits CommonJS (`format: 'cjs'`, `platform: 'node'`).
@@ -124,10 +131,9 @@ esbuild does **not** type-check. Always run `npm run check-types` — a green bu
 - Command IDs: `ieLua.<verbCamelCase>`. Setting keys: `ieLua.<area>.<name>`.
 - User-facing strings go through `vscode.l10n.t()` (client) — keeps localization possible later.
 - No new runtime dependency without stating why in the commit message; check its size impact on the bundle.
-
 ---
 
-## 6. Manifest (`package.json`) Rules
+## 7. Manifest (`package.json`) Rules
 
 - Every command in `contributes.commands` has a `title` and `category`; hide irrelevant ones via
   `contributes.menus.commandPalette` with a `when` clause.
@@ -135,24 +141,6 @@ esbuild does **not** type-check. Always run `npm run check-types` — a green bu
   and `scope` (`resource` for per-folder settings).
 - Changing a setting key or command ID is a **breaking change** — flag it to the user before doing it.
 - Keep `main` pointing at `./dist/client/extension.js`.
-
----
-
-## 7. Language Server Notes
-
-- Packages: `vscode-languageclient` (client), `vscode-languageserver` + `vscode-languageserver-textdocument` (server).
-  Keep their major versions in sync.
-- Transport: IPC. Server module path resolved with `context.asAbsolutePath('dist/server/server.js')`.
-- Only advertise capabilities that are actually implemented.
-- Debug the server with `--inspect=6009` via the `debug` server options.
-- Full details: `.claude/rules/language-server.md`.
-- **Engine facts come from IESDP** (checked against the 2.6.6.0 and 2.7.3.0 executables), never from guesses:
-  [MENU format](https://gibberlings3.github.io/iesdp/file_formats/ie_formats/menu_v1.htm) (lexer, grammar,
-  which properties are Lua and the exact text compiled for them: see `src/server/validation/menu*.ts`) and
-  [Engine Lua globals](https://gibberlings3.github.io/iesdp/file_formats/ie_formats/lua_globals.htm). The engine's
-  Lua state opens only `_G`, `table`, `string`, `bit32`, `math` and `debug` and replaces `print`; `io`, `os` and
-  `package` (hence `require`) exist only as test-automation stubs. Hover/completion must not offer them.
-
 ---
 
 ## 8. Packaging (Private VSIX)
@@ -166,7 +154,6 @@ esbuild does **not** type-check. Always run `npm run check-types` — a green bu
 - Releases go through `.github/workflows/release.yml` (see CONTRIBUTING.md › Releases): it computes the version
   (even minor = stable, odd minor = pre-release) and keeps `VERSION`, `package.json`, `CHANGELOG.md` and
   `docs/CHANGELOG.vsix.md` in sync. Add entries under `## [Unreleased]` in both changelogs with each change.
-
 ---
 
 ## 9. Working Agreement for Claude
@@ -178,7 +165,6 @@ esbuild does **not** type-check. Always run `npm run check-types` — a green bu
 - **Never** edit `dist/`, `*.vsix`, or `package-lock.json` by hand. Never commit secrets.
 - **Ask** before: adding dependencies, raising `engines.vscode`, renaming contributed IDs, or changing the build.
 - If a VS Code API's behavior is uncertain, say so and check the official API reference rather than guessing.
-
 ---
 
 ## 10. References

@@ -1,5 +1,5 @@
 # Local planning notes
-plan.md
+specs.md
 
 # Sample files
 /samples/
@@ -13,11 +13,12 @@ node_modules/
 coverage/
 .vscode-test/
 
-# --- Local toolchains and download caches (emsdk, actionlint, Lua sources) ---
+# --- Local toolchains and download caches (emsdk, Lua sources) ---
 .cache/
 
 # --- Personal Claude Code overrides ---
 CLAUDE.local.md
+.claude/
 
 # --- IDE ---
 *.iml

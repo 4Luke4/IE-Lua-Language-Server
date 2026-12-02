@@ -22,3 +22,4 @@ package-lock.json          linguist-generated=true -diff
 
 # Third-party upstream sources.
 third_party/**             linguist-vendored=true
+flake.lock                 linguist-generated=true

@@ -15,7 +15,7 @@ updates:
       prefix: build
       include: scope
     ignore:
-      # Must equal engines.vscode; both are bumped together by hand (CLAUDE.md §5).
+      # Must equal engines.vscode; both are bumped together by hand (CLAUDE.md §6).
       - dependency-name: "@types/vscode"
       # Must match the Node.js major of the oldest supported VS Code (Electron 29 → Node 20).
       - dependency-name: "@types/node"
@@ -44,3 +44,14 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+
+  # Keeps the nixpkgs pin in flake.lock current (the toolchain of flake.nix). Not auto-merged: a new
+  # nixpkgs can change tool versions, so a human reviews it and the WASM reproducibility jobs must pass.
+  - package-ecosystem: nix
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: build
+      include: scope

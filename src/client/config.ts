@@ -1,4 +1,4 @@
-// The only place the client reads `ieLua.*` settings (CLAUDE.md §4.5).
+// The only place the client reads `ieLua.*` settings (src/client/CLAUDE.md, typed configuration).
 // Defaults and normalization are shared with the server via src/shared/settings.ts,
 // which mirrors `contributes.configuration` in package.json.
 import * as vscode from 'vscode';

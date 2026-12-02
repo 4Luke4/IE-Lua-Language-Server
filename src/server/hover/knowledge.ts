@@ -156,13 +156,13 @@ function makeLibrary(runtime: Runtime, entries: readonly ManualEntry[]): Library
   };
 }
 
-/** The engine's Lua 5.2: only the libraries it opens (CLAUDE.md, section 7). */
+/** The engine's Lua 5.2: only the libraries it opens (src/server/CLAUDE.md, engine facts). */
 export const LUA52: Library = makeLibrary('lua52', lua52Entries);
 
 /**
  * EEex's LuaJIT: the Lua 5.2 entries it provides (all but `bit32`; the data lists what it
  * lacks), then the LuaJIT libraries. io, os, package and coroutines exist there, but neither
- * source documents them in the scope of plan.md, so they stay undocumented as with Lua 5.2.
+ * source documents them in the scope of specs.md, so they stay undocumented as with Lua 5.2.
  */
 export const LUAJIT: Library = (() => {
   const unavailable = new Set(luajitManual.lua52Unavailable);

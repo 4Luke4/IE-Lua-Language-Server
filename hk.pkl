@@ -1,0 +1,52 @@
+// Git hooks and shared checks, run by hk (https://hk.jdx.dev). The Nix dev shell provides hk and pkl
+// (flake.nix) and installs the hooks; CI runs the same steps with `hk check --all`.
+//
+// Keep both package URLs on the hk version pinned by flake.lock (`hk --version` inside `nix develop`):
+// changing the hk executable does not rewrite pinned imports.
+amends "package://github.com/jdx/hk/releases/download/v2.13.0/hk@2.13.0#/Config.pkl"
+import "package://github.com/jdx/hk/releases/download/v2.13.0/hk@2.13.0#/Builtins.pkl"
+
+local sources = List("**/*.ts", "**/*.mts", "**/*.mjs")
+
+// Top-level steps become the `check` (read-only), `fix` and `pre-commit` hooks.
+steps {
+  ["eslint"] {
+    glob = sources
+    check = "npx --no-install eslint --max-warnings 0 --no-warn-ignored {{files}}"
+    fix = "npx --no-install eslint --max-warnings 0 --no-warn-ignored --fix {{files}}"
+  }
+  // Whole-project by nature: a change in one file can break another.
+  ["check-types"] {
+    glob = List("**/*.ts", "**/*.mts", "tsconfig.json", "package.json")
+    check = "npm run --silent check-types"
+  }
+  ["actionlint"] = Builtins.actionlint
+  ["nixfmt"] {
+    glob = List("**/*.nix")
+    check = "nixfmt --check {{files}}"
+    fix = "nixfmt {{files}}"
+  }
+  // Every CLAUDE.md must be linked from the index in the root CLAUDE.md.
+  ["claude-index"] {
+    glob = List("**/CLAUDE.md")
+    check = "node scripts/check-claude-index.mts"
+  }
+}
+
+hooks {
+  // Conventional Commits (commitlint.config.mjs); the same rules CI applies to every pull request commit.
+  ["commit-msg"] {
+    steps {
+      ["commitlint"] {
+        check = "npx --no-install commitlint --edit {{commit_msg_file}}"
+      }
+    }
+  }
+  ["pre-push"] {
+    steps {
+      ["unit-tests"] {
+        check = "npm run --silent test:unit"
+      }
+    }
+  }
+}
