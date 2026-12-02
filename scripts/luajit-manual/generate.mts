@@ -28,7 +28,7 @@
 //   published for it; BITOP_SHA256 is the hash of the release as first downloaded.
 //
 // The text is kept word for word (scripts/lua-manual/convert.mts, LuaJIT mode); links
-// point to the online pages, the URLs plan.md names.
+// point to the online pages, the URLs specs.md names.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';

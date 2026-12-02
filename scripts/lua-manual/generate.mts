@@ -26,7 +26,7 @@ const output = join(root, 'data', 'lua52', 'manual.json');
 
 const MEMBER = `lua-${LUA_VERSION}/doc/manual.html`;
 const ONLINE_URL = 'https://www.lua.org/manual/5.2/manual.html';
-/** Links in the data point to the online manual, the URL plan.md names. */
+/** Links in the data point to the online manual, the URL specs.md names. */
 const BASE_URL = ONLINE_URL;
 
 /** The sections included, with the module table each one documents (none for the basic functions). */
