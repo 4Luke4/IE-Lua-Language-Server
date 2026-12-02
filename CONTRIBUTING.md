@@ -278,6 +278,28 @@ original: a twenty-sided die with gold edges and a glowing "20", set in the Inte
 Blender bundles (SIL Open Font License 1.1, which places no restriction on rendered images).
 Commit the PNG together with any change to the script.
 
+## Dependabot pull requests
+
+[`dependabot.yml`](.github/dependabot.yml) opens the pull requests; [`dependabot-automerge.yml`](.github/workflows/dependabot-automerge.yml)
+auto-merges the low-risk ones once every required check is green. Everything else needs a maintainer, and so
+does any pull request whose head commit is not verified (the workflow then ends with a notice saying so).
+
+A runtime dependency update changes what esbuild bundles, so **`THIRD_PARTY_NOTICES.md` must be regenerated**,
+which Dependabot cannot do. The `Third-party notices are current` step fails until it is. The check stays strict
+on purpose, so that no release ships with outdated license texts. To fix such a pull request:
+
+```sh
+gh pr checkout <number>
+nix develop -c bash -c 'npm ci && npm run package && node scripts/third-party-notices.mts'
+git add THIRD_PARTY_NOTICES.md && git commit -m "docs: regenerate third-party notices"
+git push
+```
+
+Pushing to a Dependabot branch makes Dependabot stop rebasing it, and the auto-merge workflow only accepts
+pull requests whose commits are all verified Dependabot commits, so a maintainer merges it. When the update must also
+carry other changes, it is often simpler to apply it in your own pull request (commit the dependency bump and the
+notices together, as in `build(deps): bump the language-server group`); Dependabot then closes its own pull request.
+
 ## Releases
 
 Releases are private: VSIX files are attached to [GitHub Releases](https://github.com/4Luke4/IE-Lua-Language-Server/releases).
