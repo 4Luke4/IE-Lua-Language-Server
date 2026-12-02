@@ -53,6 +53,8 @@
 ├── docs/editors/            # Setup guides for non-VS Code editors
 ├── dist/                    # esbuild output — generated, never edit
 ├── esbuild.mjs              # Build script
+├── flake.nix, flake.lock    # Nix dev shell (local and CI toolchain), pinned
+├── hk.pkl                   # Git hooks and shared checks (run by hk)
 ├── package.json             # Manifest: contributes, activationEvents, scripts
 ├── .vscodeignore            # Controls what ships in the VSIX
 └── .vscode-test.mjs         # Integration test configuration

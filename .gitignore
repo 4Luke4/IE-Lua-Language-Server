@@ -13,7 +13,7 @@ node_modules/
 coverage/
 .vscode-test/
 
-# --- Local toolchains and download caches (emsdk, actionlint, Lua sources) ---
+# --- Local toolchains and download caches (emsdk, Lua sources) ---
 .cache/
 
 # --- Personal Claude Code overrides ---

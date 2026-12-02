@@ -18,6 +18,9 @@ npm ci
 git config commit.template .gitmessage
 ```
 
+Start VS Code from inside the shell too (`nix develop -c code .`), so that **Run Extension** (F5), the
+`watch` task and the integration tests find `node` and `npm`.
+
 Prefer not to type `nix develop` each time? With [direnv](https://direnv.net/), put `use flake` in a local
 `.envrc` (it is git-ignored). Run `git commit` from inside the shell (or with direnv): the hooks call
 the project's tools (`node`, `npx`, `nixfmt`) from the shell's `PATH`.
