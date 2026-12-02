@@ -64,9 +64,15 @@ The server runs in a separate process where the `vscode` module does not exist.
 
 ## 3. Commands
 
+Run everything inside the Nix dev shell (`nix develop`, see CONTRIBUTING.md): it provides Node.js 24, hk, actionlint
+and the other tools, and installs the git hooks (`hk.pkl`: eslint, tsc, actionlint, nixfmt, CLAUDE.md index,
+commitlint, unit tests). Outside it, `node` and `npm` may be missing or wrong.
+
 | Task | Command |
 |---|---|
 | Install | `npm ci` |
+| All hook checks | `hk check --all` (read-only), `hk fix --all` |
+| Nix flake check | `nix flake check --all-systems` (after editing `flake.nix`) |
 | Build (dev) | `npm run compile` |
 | Watch | `npm run watch` |
 | Type-check | `npm run check-types` |

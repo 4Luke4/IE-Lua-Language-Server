@@ -13,6 +13,16 @@ the extension live in [`docs/CHANGELOG.vsix.md`](docs/CHANGELOG.vsix.md).
 
 ## [Unreleased]
 
+### Changed
+
+- Development environment: a Nix flake (`flake.nix`, `flake.lock`) provides the pinned toolchain for local
+  work and for every CI job that runs project tooling, and hk (`hk.pkl`) runs eslint, tsc, actionlint,
+  nixfmt, the `CLAUDE.md` index check, commitlint and the unit tests as git hooks and in CI.
+- The root `CLAUDE.md` is now an index of scoped `CLAUDE.md` files (`src/client`, `src/server`, `test`,
+  `scripts`, `third_party`, `.github`), checked by `npm run check-claude-index`. The `.claude/` folder was removed.
+- CI no longer uses `actions/setup-node`; the tsc and ESLint problem matchers are vendored in
+  `.github/problem-matchers/`.
+
 ## [1.2.0] - 2026-11-06
 
 ### Added
