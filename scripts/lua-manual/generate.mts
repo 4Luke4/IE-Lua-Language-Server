@@ -11,7 +11,7 @@
 // compiler the extension embeds. The online manual is unversioned; the audit
 // option checks that it still agrees.
 //
-// Only the libraries the game engine opens are included (CLAUDE.md, section 7;
+// Only the libraries the game engine opens are included (src/server/CLAUDE.md, engine facts;
 // IESDP "Engine Lua globals"): the basic functions (§6.1), string (§6.4),
 // table (§6.5), math (§6.6), bit32 (§6.7) and debug (§6.10). Coroutines (§6.2),
 // modules (§6.3, including `require`), io (§6.8) and os (§6.9) are left out.

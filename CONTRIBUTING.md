@@ -178,7 +178,7 @@ npm run lua-manual -- --check           # verify the committed file (CI does thi
 npm run lua-manual -- --compare-online  # audit: compare with https://www.lua.org/manual/5.2/
 ```
 
-Only the libraries the game engine opens are included (see CLAUDE.md, section 7). The converter
+Only the libraries the game engine opens are included (see src/server/CLAUDE.md, engine facts). The converter
 in `scripts/lua-manual/convert.mts` accepts exactly the HTML the manual uses and fails on anything
 else; its header lists the three places where Markdown cannot show the manual's formatting.
 

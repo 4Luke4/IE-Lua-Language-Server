@@ -156,7 +156,7 @@ function makeLibrary(runtime: Runtime, entries: readonly ManualEntry[]): Library
   };
 }
 
-/** The engine's Lua 5.2: only the libraries it opens (CLAUDE.md, section 7). */
+/** The engine's Lua 5.2: only the libraries it opens (src/server/CLAUDE.md, engine facts). */
 export const LUA52: Library = makeLibrary('lua52', lua52Entries);
 
 /**
