@@ -34,6 +34,34 @@ the project's tools (`node`, `npx`, `nixfmt`) from the shell's `PATH`.
 Without Nix you need Node.js 24 (see `.nvmrc`), npm, git, GNU make, and the tools above on your `PATH`, and you
 install the hooks yourself (`hk install`). Nix is what CI verifies.
 
+### GitHub Codespaces
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/4Luke4/IE-Lua-Language-Server)
+
+[`.devcontainer/`](.devcontainer/devcontainer.json) describes a ready-to-go cloud environment (it also works
+with the Dev Containers extension and any other tool that implements the
+[Dev Container specification](https://containers.dev/)). It contains the same toolchain as CI, because it
+runs the Nix dev shell of `flake.nix` (pinned by `flake.lock`), and needs no setup of your own:
+
+- Creating the container (`on-create.sh`) installs Nix, direnv and the system libraries Electron needs, builds
+  the dev shell (which installs the git hooks) and runs `npm ci`. The first creation takes several minutes.
+- `post-create.sh` writes the git-ignored `.envrc` (`use flake`), so terminals and the editor (through the
+  direnv extension) run inside the dev shell: `npm run check-types`, **Run Extension** (F5), the `watch` task
+  and `hk check --all` work as described above. Approve the direnv prompt once if the extension asks.
+- Integration tests: `xvfb-run -a npm test` (or `npm test` in the Testing view). They download VS Code into
+  `.vscode-test/` on first use.
+
+The container asks for 4 CPUs, 8 GB of memory and 32 GB of storage. Codespaces prebuilds, which would
+run `on-create.sh` ahead of time, are a repository setting (maintainers: *Settings > Codespaces*), not a file.
+Bump the pinned base image in `devcontainer.json` by hand; the Nix feature comes with Dependabot's pull requests
+(the `devcontainers` ecosystem updates Features only); the Nix packages move with `nix flake update`.
+
+> [!NOTE]
+> The dev container was written without access to a container runtime, so it is validated statically only:
+> the pinned image tag and Nix feature version exist in their registries, and the Electron libraries were
+> taken from the `readelf -d` output of the VS Code binaries. Creating a Codespace and running
+> `xvfb-run -a npm test` in it has not been tried yet; report anything that does not work.
+
 ### Git hooks
 
 [hk](https://hk.jdx.dev) runs the steps in [`hk.pkl`](hk.pkl). `nix develop` installs the hooks on entry
