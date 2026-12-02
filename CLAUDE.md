@@ -54,6 +54,7 @@
 ├── dist/                    # esbuild output — generated, never edit
 ├── esbuild.mjs              # Build script
 ├── flake.nix, flake.lock    # Nix dev shell (local and CI toolchain), pinned
+├── .devcontainer/           # GitHub Codespaces / Dev Containers: runs the Nix dev shell
 ├── hk.pkl                   # Git hooks and shared checks (run by hk)
 ├── package.json             # Manifest: contributes, activationEvents, scripts
 ├── .vscodeignore            # Controls what ships in the VSIX

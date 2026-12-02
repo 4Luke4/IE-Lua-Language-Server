@@ -34,6 +34,34 @@ the project's tools (`node`, `npx`, `nixfmt`) from the shell's `PATH`.
 Without Nix you need Node.js 24 (see `.nvmrc`), npm, git, GNU make, and the tools above on your `PATH`, and you
 install the hooks yourself (`hk install`). Nix is what CI verifies.
 
+### GitHub Codespaces
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/4Luke4/IE-Lua-Language-Server)
+
+[`.devcontainer/`](.devcontainer/devcontainer.json) describes a ready-to-go cloud environment (it also works
+with the Dev Containers extension and any other tool that implements the
+[Dev Container specification](https://containers.dev/)). It contains the same toolchain as CI, because it
+runs the Nix dev shell of `flake.nix` (pinned by `flake.lock`), and needs no setup of your own:
+
+- Creating the container (`on-create.sh`) installs Nix, direnv and the system libraries Electron needs, builds
+  the dev shell (which installs the git hooks) and runs `npm ci`. The first creation takes several minutes.
+- `post-create.sh` writes the git-ignored `.envrc` (`use flake`), so terminals and the editor (through the
+  direnv extension) run inside the dev shell: `npm run check-types`, **Run Extension** (F5), the `watch` task
+  and `hk check --all` work as described above. Approve the direnv prompt once if the extension asks.
+- Integration tests: `xvfb-run -a npm test` (or `npm test` in the Testing view). They download VS Code into
+  `.vscode-test/` on first use.
+
+The container asks for 4 CPUs, 8 GB of memory and 32 GB of storage. Codespaces prebuilds, which would
+run `on-create.sh` ahead of time, are a repository setting (maintainers: *Settings > Codespaces*), not a file.
+Bump the pinned base image in `devcontainer.json` by hand; the Nix feature comes with Dependabot's pull requests
+(the `devcontainers` ecosystem updates Features only); the Nix packages move with `nix flake update`.
+
+> [!NOTE]
+> The dev container was written without access to a container runtime, so it is validated statically only:
+> the pinned image tag and Nix feature version exist in their registries, and the Electron libraries were
+> taken from the `readelf -d` output of the VS Code binaries. Creating a Codespace and running
+> `xvfb-run -a npm test` in it has not been tried yet; report anything that does not work.
+
 ### Git hooks
 
 [hk](https://hk.jdx.dev) runs the steps in [`hk.pkl`](hk.pkl). `nix develop` installs the hooks on entry
@@ -57,9 +85,25 @@ npm may report that `esbuild` and `@vscode/vsce-sign` have install scripts that 
 is needed: esbuild works from its platform package, and vsce-sign is only used for Marketplace
 signing, which this project never does. Leave them unapproved.
 
-`package.json` `overrides` forces `serialize-javascript` ^7.1.3 inside `@vscode/test-cli`, whose
-mocha 11 still asks for the vulnerable 6.x (GHSA-5c6j-r48x-rmvq, GHSA-qj8w-gfj5-8c6v,
-GHSA-m5mm-p8h7-m29v). Remove the override once `@vscode/test-cli` depends on mocha 12 or later.
+`package.json` `overrides` forces three dev-tool dependencies, in the whole tree, whose dependents still ask for
+vulnerable releases:
+
+- `serialize-javascript` ^7.1.3, because the mocha 11 inside `@vscode/test-cli` still asks for the
+  vulnerable 6.x (GHSA-5c6j-r48x-rmvq, GHSA-qj8w-gfj5-8c6v, GHSA-m5mm-p8h7-m29v).
+- `minimatch` ^11.0.9 (GHSA-c859-jr93-m5j4, GHSA-g3hv-75wg-m249: every release from 7.4.0 to 11.0.7 is
+  affected, so no 9.x or 10.x line is safe). `vscode-languageclient` 12 already requires it; `@vscode/vsce`,
+  `mocha`, `test-exclude`, `eslint` and `glob` ask for older ones.
+- `glob` ^14.0.6 (GHSA-qxr8-q827-836c: 13.0.5 to 14.0.5 are affected). It is forced everywhere, not only
+  where 13.x was installed, because glob 10 does not work with minimatch 11 (`@vscode/l10n-dev export`
+  then finds no files, which `npm run check-l10n` reports).
+
+The overrides are flat on purpose: npm kept a stale nested `serialize-javascript` 6.x in the lockfile when
+nested and flat overrides were mixed.
+
+Remove an override once its dependents ask for a patched release on their own (for `serialize-javascript`:
+once `@vscode/test-cli` depends on mocha 12 or later). After changing any
+override, check that no vulnerable copy is left in `package-lock.json` (`npm audit`, plus
+`npm ls minimatch glob`) and run `npm run test:unit`, `npm run check-l10n` and `npm test`.
 
 Press <kbd>F5</kbd> in VS Code (**Run Extension**) to start an Extension Development Host with
 `test/fixtures/workspace` open. **Extension + Language Server** also attaches the debugger to the
@@ -261,6 +305,28 @@ CUDA, HIP, oneAPI or Metal device, instead of rendering slowly on the CPU. The a
 original: a twenty-sided die with gold edges and a glowing "20", set in the Inter font that
 Blender bundles (SIL Open Font License 1.1, which places no restriction on rendered images).
 Commit the PNG together with any change to the script.
+
+## Dependabot pull requests
+
+[`dependabot.yml`](.github/dependabot.yml) opens the pull requests; [`dependabot-automerge.yml`](.github/workflows/dependabot-automerge.yml)
+auto-merges the low-risk ones once every required check is green. Everything else needs a maintainer, and so
+does any pull request whose head commit is not verified (the workflow then ends with a notice saying so).
+
+A runtime dependency update changes what esbuild bundles, so **`THIRD_PARTY_NOTICES.md` must be regenerated**,
+which Dependabot cannot do. The `Third-party notices are current` step fails until it is. The check stays strict
+on purpose, so that no release ships with outdated license texts. To fix such a pull request:
+
+```sh
+gh pr checkout <number>
+nix develop -c bash -c 'npm ci && npm run package && node scripts/third-party-notices.mts'
+git add THIRD_PARTY_NOTICES.md && git commit -m "docs: regenerate third-party notices"
+git push
+```
+
+Pushing to a Dependabot branch makes Dependabot stop rebasing it, and the auto-merge workflow only accepts
+pull requests whose commits are all verified Dependabot commits, so a maintainer merges it. When the update must also
+carry other changes, it is often simpler to apply it in your own pull request (commit the dependency bump and the
+notices together, as in `build(deps): bump the language-server group`); Dependabot then closes its own pull request.
 
 ## Releases
 

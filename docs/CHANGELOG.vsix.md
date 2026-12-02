@@ -8,6 +8,11 @@ versions with an **even** middle number (for example 1.**2**.0) are stable relea
 
 ## [Unreleased]
 
+### Security
+
+- Updated the libraries that connect the extension to VS Code. The new version no longer bundles a
+  `minimatch` release with a known security advisory (GHSA-c859-jr93-m5j4).
+
 ## [1.2.0] - 2026-11-06
 
 ### Added

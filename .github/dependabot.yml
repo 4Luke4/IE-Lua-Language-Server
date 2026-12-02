@@ -55,3 +55,15 @@ updates:
     commit-message:
       prefix: build
       include: scope
+
+  # Keeps the Dev Container Features (.devcontainer/devcontainer.json) current. The ecosystem updates
+  # Features only, not the base `image`, which is bumped by hand. Not auto-merged: a new Nix feature can
+  # change the Codespaces environment, so a human reviews it.
+  - package-ecosystem: devcontainers
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: build
+      include: scope

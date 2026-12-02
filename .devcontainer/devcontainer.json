@@ -1,0 +1,41 @@
+{
+  // GitHub Codespaces / Dev Containers environment. It runs the same pinned Nix dev shell as CI
+  // (flake.nix + flake.lock: Node.js 24, hk, pkl, actionlint, nixfmt, xvfb-run); see CONTRIBUTING.md.
+  "name": "IE Lua Language Server",
+  "image": "mcr.microsoft.com/devcontainers/base:3.0.14-ubuntu24.04",
+  "features": {
+    // Multi-user Nix (daemon started by the feature's entrypoint). Flakes are not enabled by the feature
+    // unless a flakeUri is given, so enable them explicitly.
+    "ghcr.io/devcontainers/features/nix:1.4.1": {
+      "extraNixConfig": "experimental-features = nix-command flakes"
+    }
+  },
+  "hostRequirements": {
+    "cpus": 4,
+    "memory": "8gb",
+    "storage": "32gb"
+  },
+  // Slow, cacheable steps: also run by Codespaces prebuilds, if the maintainers enable them.
+  "onCreateCommand": "bash .devcontainer/on-create.sh",
+  // Cheap per-user steps.
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  "customizations": {
+    "vscode": {
+      // The workspace recommendations of .vscode/extensions.json, plus the ones that make the Nix shell
+      // usable from the editor (direnv) and the workflows and Nix files editable.
+      "extensions": [
+        "dbaeumer.vscode-eslint",
+        "connor4312.esbuild-problem-matchers",
+        "ms-vscode.extension-test-runner",
+        "editorconfig.editorconfig",
+        "mkhl.direnv",
+        "jnoortheen.nix-ide",
+        "github.vscode-github-actions"
+      ],
+      "settings": {
+        // Do not require a Nix language server (nil/nixd) in the container; nixfmt comes from the dev shell.
+        "nix.enableLanguageServer": false
+      }
+    }
+  }
+}
