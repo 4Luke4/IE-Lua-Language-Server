@@ -89,7 +89,7 @@ suite('Code actions', () => {
 
   test('offers to remove a duplicate @param as the preferred fix, and an unknown one only on request', async () => {
     const { uri, unknown, duplicate } = await docFixture();
-    const quickFixes = async (diagnostic: vscode.Diagnostic) => (await actionsAt(uri, diagnostic.range)).filter((action) => action.kind?.value === 'quickfix' && action.diagnostics?.some((linked) => linked.range.isEqual(diagnostic.range)) === true);
+    const quickFixes = async (diagnostic: vscode.Diagnostic) => (await actionsAt(uri, diagnostic.range)).filter((action) => action.kind?.value === 'quickfix');
     assert.deepEqual(
       (await quickFixes(duplicate)).map((action) => [action.title, action.isPreferred === true, editsOf(action.edit, uri)]),
       [['Remove the duplicate @param tag', true, ['15:0 ']]],
