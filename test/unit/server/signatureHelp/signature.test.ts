@@ -8,10 +8,10 @@ import type { Runtime } from '../../../../src/shared/settings.ts';
 const messages = createMessages('en');
 
 /** The signature at the `|` in `marked`, as `label` with the active parameter in `«»` (none: no marks), or `undefined`. */
-function help(marked: string, runtime: Runtime = 'lua52'): string | undefined {
+function help(marked: string, runtime: Runtime = 'lua52', kind: 'lua' | 'menu' = 'lua'): string | undefined {
   const offset = marked.indexOf('|');
   const text = marked.slice(0, offset) + marked.slice(offset + 1);
-  const signature = signatureAt(parseDocument(text, 'lua', runtime), offset, library(runtime), 'plaintext', messages);
+  const signature = signatureAt(parseDocument(text, kind, runtime), offset, library(runtime), 'plaintext', messages);
   if (!signature) return undefined;
   const { label, parameters, activeParameter } = signature;
   const active = activeParameter === undefined ? undefined : parameters[activeParameter];
@@ -92,6 +92,29 @@ describe('server/signatureHelp/signature', () => {
       assert.match(signature.parameters[0]?.documentation ?? '', /First/);
       assert.match(signature.parameters[1]?.documentation ?? '', /Second/);
       assert.equal(signature.activeParameter, 1);
+    });
+  });
+
+  describe('calls inside a function body being edited', () => {
+    // The parser abandons the whole top-level statement while a call in it is unfinished.
+    for (const [name, close] of [['unclosed', ''], ['closed by the editor', ')']] as const) {
+      it(`finds a local of the body (${name})`, () => {
+        assert.equal(help(`function M.run()\n  local function helper(a, b) end\n  helper(1, |${close}\nend`), 'local function helper(a, «b»)');
+      });
+      it(`finds a method through self (${name})`, () => {
+        assert.equal(help(`local Obj = {}\nfunction Obj:m(a, b) end\nfunction Obj:run()\n  self:m(1, |${close}\nend`), '(method) function Obj:m(a, «b»)');
+      });
+      it(`never shows a global for a local that shadows it (${name})`, () => {
+        const shown = help(`function helper(x) end\nfunction M.run()\n  local function helper(a, b) end\n  helper(1, |${close}\nend`);
+        assert.equal(shown, 'local function helper(a, «b»)');
+      });
+    }
+  });
+
+  describe('.menu files', () => {
+    it('describes calls in the Lua of a .menu file', () => {
+      const menu = "menu\n{\n\tname 'M'\n\tonOpen \"string.rep(x, |\"\n}\n";
+      assert.equal(help(menu, 'lua52', 'menu'), 'string.rep (s, «n» [, sep])');
     });
   });
 

@@ -58,7 +58,7 @@ node /path/to/server.js --stdio
 
   Outside VS Code there is no "Validate Current File" command, so prefer `type` or `saveAndType`.
 
-  | `runtime.lua` | Syntax is checked by, and hover, completion and semantic tokens describe |
+  | `runtime.lua` | Syntax is checked by, and hover, completion, signature help and semantic tokens describe |
   | --- | --- |
   | `lua52` (default) | the game's own Lua 5.2: its compiler, and its libraries |
   | `luajit` | the LuaJIT that EEex's experimental *Use LuaJIT* component installs: its parser, and its libraries, everything but `bit32`, plus `bit`, `jit`, and `ffi`, `string.buffer`, `table.new` and `table.clear` through `require` |

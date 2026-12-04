@@ -1,4 +1,4 @@
--- Original fixture: signature help.
+-- Original fixture: signature help. The call on the last line is deliberately left unclosed.
 ---Adds two numbers.
 ---@param a number The first number
 ---@param b number The second number
