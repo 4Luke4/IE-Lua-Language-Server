@@ -22,6 +22,7 @@
 // text is lexed again, and its problems must be exactly the problems the edits do
 // not touch.
 
+import { ENGLISH, type Messages } from '../l10n.ts';
 import { applyChanges, combineChanges, overlaps, shifted, type TextChange } from './textChanges.ts';
 import { lexMenu } from '../validation/menuLexer.ts';
 import { DiagnosticCode, type Problem } from '../validation/types.ts';
@@ -81,8 +82,8 @@ function contains(outer: Problem, inner: Problem): boolean {
  * - `menu-inline-lua-last-character`: a space inserted before the closing
  *   backtick, so the engine drops the space instead of code.
  */
-export function analyzeMenu(text: string): MenuFixAnalysis {
-  const { problems } = lexMenu(text);
+export function analyzeMenu(text: string, messages: Messages = ENGLISH): MenuFixAnalysis {
+  const { problems } = lexMenu(text, messages);
   const runs = problems.filter((problem) => problem.code === DiagnosticCode.MenuUnquotedUnderscore);
   const fixes: MenuFix[] = [];
   for (const problem of problems) {
@@ -123,7 +124,7 @@ function sameProblem(a: Problem, b: Problem): boolean {
  * problem and changed range), at their shifted offsets. `undefined` otherwise,
  * or when there is nothing to change.
  */
-export function applyChecked(text: string, analysis: MenuFixAnalysis, fixes: readonly MenuFix[]): TextChange[] | undefined {
+export function applyChecked(text: string, analysis: MenuFixAnalysis, fixes: readonly MenuFix[], messages: Messages = ENGLISH): TextChange[] | undefined {
   const changes = combineChanges(fixes);
   if (changes.length === 0) return undefined;
   // A fix whose change was dropped for an overlap is only fixed if a kept change covers its problem.
@@ -132,7 +133,7 @@ export function applyChecked(text: string, analysis: MenuFixAnalysis, fixes: rea
   const expected = analysis.problems
     .filter((problem) => !touched.some((range) => overlaps(range, { start: problem.start, end: Math.max(problem.end, problem.start + 1) })))
     .map((problem) => ({ ...problem, start: shifted(problem.start, changes), end: shifted(problem.end, changes) }));
-  const actual = lexMenu(applyChanges(text, changes)).problems;
+  const actual = lexMenu(applyChanges(text, changes), messages).problems;
   const same = actual.length === expected.length && actual.every((problem, index) => {
     const wanted = expected[index];
     return wanted !== undefined && sameProblem(problem, wanted);

@@ -64,6 +64,12 @@ the extension live in [`docs/CHANGELOG.vsix.md`](docs/CHANGELOG.vsix.md).
 
 ### Fixed
 
+- The warnings and errors the server finds in `.menu` files (unterminated block or string, the character the
+  engine drops before a closing backtick, unquoted words of 64 or more characters, `_` in unquoted text) were
+  always English. They go through `l10n.ts` now (`l10n/server/messages*.json`, keys `menu.*`) and are shown in
+  the client's language in all 14 locales; the English wording is unchanged. `lexMenu`, `extractMenuLua`,
+  `validateText` and the quick fixes of `.menu` files take the `Messages` (English by default), so a fix is
+  still offered, and still checked, in any language.
 - The Dependabot auto-merge workflow no longer fails when a pull request has a commit that is not a verified
   Dependabot commit; it ends with a notice explaining that a maintainer must merge the pull request.
 

@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { menuKeyword, MENU_KEYWORDS } from '../../../../src/server/validation/menuKeywords.ts';
+import { createMessages } from '../../../../src/server/l10n.ts';
+import { LOCALES } from '../../../../src/shared/locales.ts';
 import { lexMenu } from '../../../../src/server/validation/menuLexer.ts';
+import type { Problem } from '../../../../src/server/validation/types.ts';
 
 /** `type:value` per token, where value is the token's value text. */
 function tokens(text: string): string[] {
@@ -97,5 +100,48 @@ describe('server/validation/menuLexer', () => {
     const { tokens: found, problems } = lexMenu('a `b c');
     assert.equal(found.length, 1);
     assert.deepEqual(problems.map((p) => [p.code, p.start, p.end]), [['menu-unterminated-block', 2, 3]]);
+  });
+});
+
+describe('lexMenu problem messages', () => {
+  /** One problem of each message: unterminated block and string cannot share a text, so two texts. */
+  const WORD = 'a'.repeat(64);
+  const TEXTS = [`name My_Menu \`x=1\` name ${WORD}`, "name 'unterminated", "name \"unterminated", 'name `unterminated'];
+
+  it('says the same in English with or without explicit messages', () => {
+    for (const text of TEXTS) {
+      assert.deepEqual(lexMenu(text, createMessages(undefined)).problems, lexMenu(text).problems);
+    }
+  });
+
+  it('uses the requested locale, keeping codes and offsets', () => {
+    const english = lexMenu(TEXTS[0] ?? '');
+    const german = lexMenu(TEXTS[0] ?? '', createMessages('de'));
+    const shape = (problem: Problem): unknown[] => [problem.code, problem.severity, problem.start, problem.end];
+    assert.deepEqual(german.problems.map(shape), english.problems.map(shape));
+    assert.equal(
+      german.problems[0]?.message,
+      'Die Engine überspringt "_" in Text ohne Anführungszeichen, daher wird My_Menu als My Menu gelesen. Setzen Sie es in Anführungszeichen: "My_Menu".',
+    );
+  });
+
+  it('translates every message in every locale, with no placeholder left over', () => {
+    for (const locale of LOCALES) {
+      const messages = createMessages(locale);
+      for (const text of TEXTS) {
+        const english = lexMenu(text).problems.map((problem) => problem.message);
+        const localized = lexMenu(text, messages).problems.map((problem) => problem.message);
+        assert.equal(localized.length, english.length);
+        localized.forEach((message, index) => {
+          assert.notEqual(message, english[index], `${locale}: ${message}`);
+          assert.doesNotMatch(message, /\{\d+\}/, `${locale}: ${message}`);
+        });
+      }
+    }
+  });
+
+  it('names the quote that is missing in the message of an unterminated string', () => {
+    assert.equal(lexMenu(TEXTS[1] ?? '').problems[0]?.message, 'Unterminated string: missing closing "\'".');
+    assert.equal(lexMenu(TEXTS[2] ?? '').problems[0]?.message, 'Unterminated string: missing closing \'"\'.');
   });
 });

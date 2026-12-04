@@ -71,3 +71,6 @@ export function createMessages(requested: string | undefined): Messages {
   const locale = resolveLocale(requested);
   return messagesFrom(en, locale && TRANSLATIONS[locale], locale);
 }
+
+/** English messages, the default of pure modules that are given none (tests, internal checks). */
+export const ENGLISH: Messages = createMessages(undefined);
