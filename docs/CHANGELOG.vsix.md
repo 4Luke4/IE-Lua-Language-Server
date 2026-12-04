@@ -8,6 +8,15 @@ versions with an **even** middle number (for example 1.**2**.0) are stable relea
 
 ## [Unreleased]
 
+### Added
+
+- **Signature help.** While you type the arguments of a call, the parameters of the function appear,
+  with the one you are in highlighted: the manual's own text for library functions (`string.format`,
+  `s:rep(n)` on a string and so on), and your own functions as you defined them, with the
+  `---@param` description of each parameter. It also works while the call is not closed yet, inside
+  callbacks, and in the Lua of `.menu` files. EEex and game functions show their name and a link to the
+  EEex documentation. Where the function is not certain, nothing is shown.
+
 ### Security
 
 - Updated the libraries that connect the extension to VS Code. The new version no longer bundles a
