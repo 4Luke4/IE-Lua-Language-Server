@@ -18,6 +18,10 @@ Scoped notes for the server process. The root [`CLAUDE.md`](../../CLAUDE.md) sti
 - **Only advertise capabilities that are actually implemented.**
 - Server messages go through `l10n.ts` (tables in `l10n/server/`).
 - A new feature is a handler in `features/` that delegates to a pure module, plus unit tests for that module.
+- **Quick fixes** (`codeActions/`): offer one only when its remedy is stated by the format or the annotation
+  reference, never as a guess. A fix that deletes text the user wrote is never `isPreferred` and never part of
+  `source.fixAll.ieLua` (which runs on save) unless the text is provably redundant (`docFixes.ts`). Every set of
+  edits needs its module's safety check (`applyChecked`) before it is offered.
 
 ## Engine facts
 

@@ -16,6 +16,11 @@ versions with an **even** middle number (for example 1.**2**.0) are stable relea
   `---@param` description of each parameter. It also works while the call is not closed yet, inside
   callbacks, and in the Lua of `.menu` files. EEex and game functions show their name and a link to the
   EEex documentation. Where the function is not certain, nothing is shown.
+- **Quick fixes for doc comments.** On a warning about a `---@param` line that is documented twice,
+  or that names a parameter the function does not have, click the light bulb (or press Ctrl+.) to
+  remove the line. *Fix all IE Lua auto-fixable problems*, and saving with
+  `"editor.codeActionsOnSave"`, only remove a duplicate that repeats the first line exactly, so
+  documentation you wrote is never deleted behind your back. Mistyped names are not renamed for you.
 
 ### Security
 

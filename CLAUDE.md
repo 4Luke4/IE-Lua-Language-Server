@@ -9,7 +9,7 @@
 |---|---|
 | Name | `IE Lua Language Server` |
 | Publisher | `infinity-engine-tools` |
-| Purpose | Lua 5.2 language support (diagnostics, hover, completion, signature help, semantic tokens, formatting of `.lua` files, `.menu` quick fixes, document and workspace symbols, folding, LuaCATS doc comments in hover, completion and diagnostics, definition and references across workspace files, and same-file rename now; more LSP features planned) for Infinity Engine EE `.lua` files and the Lua embedded in `.menu` files, usable from VS Code and other LSP editors |
+| Purpose | Lua 5.2 language support (diagnostics, hover, completion, signature help, semantic tokens, formatting of `.lua` files, `.menu` and doc-comment quick fixes, document and workspace symbols, folding, LuaCATS doc comments in hover, completion and diagnostics, definition and references across workspace files, and same-file rename now; more LSP features planned) for Infinity Engine EE `.lua` files and the Lua embedded in `.menu` files, usable from VS Code and other LSP editors |
 | Language | TypeScript (strict) |
 | Bundler | esbuild (two bundles: client + language server) |
 | Minimum VS Code | `^1.91.0` (see `engines.vscode` in `package.json`; required by `vscode-languageclient` ≥ 10) |
@@ -33,7 +33,7 @@
 │   │   ├── completion/      # Completion candidates (pure, no LSP imports)
 │   │   ├── signatureHelp/   # Signature of the called function and the active parameter (pure, no LSP imports)
 │   │   ├── semanticTokens/  # Name classification for semantic tokens (pure, no LSP imports)
-│   │   ├── codeActions/     # Quick fixes for .menu diagnostics (pure, no LSP imports)
+│   │   ├── codeActions/     # Quick fixes for .menu and doc-comment diagnostics (pure, no LSP imports)
 │   │   ├── docComments/     # LuaCATS doc comments: parse, attach, render, check (pure, no LSP imports)
 │   │   ├── formatting/      # Layout-preserving Lua formatting edits (pure, no LSP imports)
 │   │   ├── l10n.ts          # Server messages in the client's locale (tables in l10n/server/)

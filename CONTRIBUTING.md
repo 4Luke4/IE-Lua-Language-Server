@@ -121,7 +121,7 @@ server (port 6009).
 | `src/server/signatureHelp/` | The signature of the function a call names and the active parameter (pure; found like completion finds a name, so it is what hover describes) |
 | `src/server/semanticTokens/` | What each name is, for semantic highlighting (pure; follows the hover's rules) |
 | `src/server/docComments/` | LuaCATS doc comments: parsing, what each block documents, rendering and problems (pure) |
-| `src/server/codeActions/` | Quick fixes for `.menu` diagnostics (pure; every set of edits re-lexed and checked) |
+| `src/server/codeActions/` | Quick fixes for `.menu` and doc-comment diagnostics (pure; every set of edits re-parsed and checked) |
 | `src/server/formatting/` | Layout-preserving formatting edits for Lua (pure; every result re-lexed and checked) |
 | `src/server/syntax/` | Error-tolerant Lua 5.2 parser, scope analysis, document symbols and folding (pure; checked against the official compiler by `test/unit/server/syntax/differential.test.ts`) |
 | `src/server/workspace/` | Index of the workspace's Lua and `.menu` files, and `files.exclude` matching as VS Code applies it (file system injected, unit-tested with an in-memory one) |

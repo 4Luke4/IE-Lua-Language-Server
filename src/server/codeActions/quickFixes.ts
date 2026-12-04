@@ -1,5 +1,5 @@
 // Quick fixes for text the engine misreads in .menu files. Pure: no LSP or
-// `vscode` imports.
+// `vscode` imports. (The fixes for doc comments are in docFixes.ts.)
 //
 // Only fixes whose remedy IESDP states are offered ("MENU file format",
 // https://gibberlings3.github.io/iesdp/file_formats/ie_formats/menu_v1.htm):
