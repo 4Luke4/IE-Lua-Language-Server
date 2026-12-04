@@ -9,6 +9,8 @@
   "codeAction.insertSpace": "Wstaw spację przed zamykającym grawisem",
   "codeAction.fixAllOfCode": "Napraw wszystkie problemy {0}",
   "codeAction.fixAll": "Napraw wszystkie automatycznie naprawialne problemy IE Lua",
+  "codeAction.removeDuplicateParam": "Usuń zduplikowany tag @param",
+  "codeAction.removeUnknownParam": "Usuń tag @param parametru, którego funkcja nie ma",
   "doc.paramNameMissing": "{0} wymaga nazwy parametru, po której następuje typ.",
   "doc.paramTypeMissing": "{0} wymaga typu po nazwie parametru.",
   "doc.typeMissing": "{0} wymaga typu.",

@@ -9,6 +9,8 @@
   "codeAction.insertSpace": "閉じるバッククォートの前にスペースを挿入する",
   "codeAction.fixAllOfCode": "すべての {0} の問題を修正する",
   "codeAction.fixAll": "自動修正可能な IE Lua の問題をすべて修正する",
+  "codeAction.removeDuplicateParam": "重複した @param タグを削除する",
+  "codeAction.removeUnknownParam": "関数にないパラメーターの @param タグを削除する",
   "doc.paramNameMissing": "{0} には、パラメーター名とそれに続く型が必要です。",
   "doc.paramTypeMissing": "{0} には、パラメーター名の後に型が必要です。",
   "doc.typeMissing": "{0} には型が必要です。",

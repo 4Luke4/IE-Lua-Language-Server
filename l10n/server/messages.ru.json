@@ -9,6 +9,8 @@
   "codeAction.insertSpace": "Вставить пробел перед закрывающим обратным апострофом",
   "codeAction.fixAllOfCode": "Исправить все проблемы {0}",
   "codeAction.fixAll": "Исправить все автоматически исправляемые проблемы IE Lua",
+  "codeAction.removeDuplicateParam": "Удалить повторяющийся тег @param",
+  "codeAction.removeUnknownParam": "Удалить тег @param для параметра, которого нет у функции",
   "doc.paramNameMissing": "Для {0} требуется имя параметра, за которым следует тип.",
   "doc.paramTypeMissing": "Для {0} требуется тип после имени параметра.",
   "doc.typeMissing": "Для {0} требуется тип.",

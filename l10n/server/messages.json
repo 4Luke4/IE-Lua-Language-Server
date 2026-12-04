@@ -9,6 +9,8 @@
   "codeAction.insertSpace": "Insert a space before the closing backtick",
   "codeAction.fixAllOfCode": "Fix all {0} problems",
   "codeAction.fixAll": "Fix all IE Lua auto-fixable problems",
+  "codeAction.removeDuplicateParam": "Remove the duplicate @param tag",
+  "codeAction.removeUnknownParam": "Remove the @param tag for a parameter the function does not have",
   "doc.paramNameMissing": "{0} needs a parameter name followed by a type.",
   "doc.paramTypeMissing": "{0} needs a type after the parameter name.",
   "doc.typeMissing": "{0} needs a type.",
