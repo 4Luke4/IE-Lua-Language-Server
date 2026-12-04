@@ -118,6 +118,7 @@ server (port 6009).
 | `src/server/validation/` | Pure validation logic, unit-tested without LSP or VS Code |
 | `src/server/hover/` | What a hover describes and its text: library knowledge per runtime, what a method call's receiver provably is (`receiver.ts`), rendering (pure; library data from `data/lua52/`, `data/luajit/` and `data/eeex/`) |
 | `src/server/completion/` | What completion offers at the cursor (pure; reuses the hover's knowledge and text) |
+| `src/server/signatureHelp/` | The signature of the function a call names and the active parameter (pure; found like completion finds a name, so it is what hover describes) |
 | `src/server/semanticTokens/` | What each name is, for semantic highlighting (pure; follows the hover's rules) |
 | `src/server/docComments/` | LuaCATS doc comments: parsing, what each block documents, rendering and problems (pure) |
 | `src/server/codeActions/` | Quick fixes for `.menu` diagnostics (pure; every set of edits re-lexed and checked) |
