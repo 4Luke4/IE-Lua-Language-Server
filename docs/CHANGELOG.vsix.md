@@ -8,6 +8,8 @@ versions with an **even** middle number (for example 1.**2**.0) are stable relea
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-04
+
 ### Added
 
 - **Signature help.** While you type the arguments of a call, the parameters of the function appear,
@@ -129,6 +131,8 @@ versions with an **even** middle number (for example 1.**2**.0) are stable relea
   IDEs, Helix, Zed, Kate, Notepad++ and Geany are on the project page.
 
 
-[Unreleased]: https://github.com/4Luke4/IE-Lua-Language-Server/compare/v1.2.0...HEAD
+
+[Unreleased]: https://github.com/4Luke4/IE-Lua-Language-Server/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/4Luke4/IE-Lua-Language-Server/compare/v1.2.0...v1.4.0
 [1.2.0]: https://github.com/4Luke4/IE-Lua-Language-Server/compare/v1.0.0...v1.2.0
 [1.0.0]: https://github.com/4Luke4/IE-Lua-Language-Server/releases/tag/v1.0.0
