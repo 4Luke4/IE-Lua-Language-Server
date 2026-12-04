@@ -1,3 +1,4 @@
+import { ENGLISH, type Messages } from '../l10n.ts';
 import { luaLineRanges } from './luaLines.ts';
 import { parseLuaError } from './luaError.ts';
 import { extractMenuLua } from './menuExtractor.ts';
@@ -23,11 +24,11 @@ export function documentKind(uri: string, languageId: string): DocumentKind {
  * Validates a whole document. Menu documents are split into their Lua chunks
  * first; Lua documents are validated as one chunk.
  */
-export function validateText(text: string, kind: DocumentKind, lua: LuaChecker): Problem[] {
+export function validateText(text: string, kind: DocumentKind, lua: LuaChecker, messages: Messages = ENGLISH): Problem[] {
   if (kind === 'lua') {
     return validateChunk({ kind: 'statements', origin: 'file', offset: 0, region: { start: 0, end: text.length }, text, forms: [CHUNK_FORM] }, lua);
   }
-  const { chunks, problems } = extractMenuLua(text);
+  const { chunks, problems } = extractMenuLua(text, messages);
   return [...problems, ...chunks.flatMap((chunk) => validateChunk(chunk, lua))];
 }
 

@@ -110,13 +110,14 @@ export async function codeActions(
   const text = document.getText();
   const candidates: Candidate[] = [];
   if (documentKind(document.uri, document.languageId) === 'menu') {
-    const analysis: MenuFixAnalysis = analyzeMenu(text);
+    const analysis: MenuFixAnalysis = analyzeMenu(text, deps.messages);
     const family: Family = {
       check: (selected) =>
         applyChecked(
           text,
           analysis,
           selected.map(({ fix }) => fix as MenuFix),
+          deps.messages,
         ),
     };
     for (const fix of analysis.fixes) {

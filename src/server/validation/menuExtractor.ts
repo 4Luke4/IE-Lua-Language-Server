@@ -1,3 +1,4 @@
+import { ENGLISH, type Messages } from '../l10n.ts';
 import { lexMenu, type MenuToken } from './menuLexer.ts';
 import { CHUNK_FORM, EXPRESSION_FORM, STATEMENT_FORM, type CompiledForm, type LuaChunk, type Problem } from './types.ts';
 
@@ -152,8 +153,8 @@ interface OpenBlock {
  *
  * The same pass records the nesting of `{ … }` blocks and their `name`.
  */
-export function extractMenuLua(text: string): MenuExtraction {
-  const { tokens, inline, problems } = lexMenu(text);
+export function extractMenuLua(text: string, messages: Messages = ENGLISH): MenuExtraction {
+  const { tokens, inline, problems } = lexMenu(text, messages);
   const chunks: LuaChunk[] = inline.map((block) => ({
     kind: 'statements',
     origin: 'block',

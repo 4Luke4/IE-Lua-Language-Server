@@ -22,6 +22,12 @@ versions with an **even** middle number (for example 1.**2**.0) are stable relea
   `"editor.codeActionsOnSave"`, only remove a duplicate that repeats the first line exactly, so
   documentation you wrote is never deleted behind your back. Mistyped names are not renamed for you.
 
+### Fixed
+
+- **`.menu` problems in your language.** The warnings and errors for `.menu` files, such as an
+  unterminated string or block, or `_` in unquoted text, were always shown in English. They now appear
+  in the display language of VS Code.
+
 ### Security
 
 - Updated the libraries that connect the extension to VS Code. The new version no longer bundles a

@@ -15,6 +15,7 @@
 // - text between two backticks is inline Lua, which produces no token;
 // - any other character (`,` `;` `=` `(` `.` `_` …) is skipped.
 
+import { ENGLISH, type Messages } from '../l10n.ts';
 import { menuKeyword } from './menuKeywords.ts';
 import { DiagnosticCode, type Problem } from './types.ts';
 
@@ -87,8 +88,11 @@ function underscoreRun(text: string, at: number): { start: number; end: number; 
   return { start, end, parts: text.slice(start, end).match(/[A-Za-z][A-Za-z0-9]*|[0-9]+/g) ?? [] };
 }
 
-/** Splits a MENU file into tokens. Never throws. */
-export function lexMenu(text: string): MenuLexResult {
+/**
+ * Splits a MENU file into tokens. Never throws. The wording of the problems is
+ * `messages`' (English by default); a problem's code and offsets do not depend on it.
+ */
+export function lexMenu(text: string, messages: Messages = ENGLISH): MenuLexResult {
   const tokens: MenuToken[] = [];
   const inline: MenuInlineLua[] = [];
   const problems: Problem[] = [];
@@ -112,7 +116,7 @@ export function lexMenu(text: string): MenuLexResult {
         problems.push({
           start: i,
           end: i + 1,
-          message: 'Unterminated Lua block: missing closing "`".',
+          message: messages.t('menu.unterminatedBlock'),
           code: DiagnosticCode.MenuUnterminatedBlock,
           severity: 'error',
         });
@@ -124,7 +128,7 @@ export function lexMenu(text: string): MenuLexResult {
         problems.push({
           start: last,
           end: close,
-          message: `The engine drops the last character before the closing "\`", so ${JSON.stringify(text[last])} is not run. End the block with a line break or a space.`,
+          message: messages.t('menu.lastCharacter', JSON.stringify(text[last])),
           code: DiagnosticCode.MenuInlineLuaLastCharacter,
           severity: 'warning',
         });
@@ -136,7 +140,7 @@ export function lexMenu(text: string): MenuLexResult {
         problems.push({
           start: i,
           end: i + 1,
-          message: c === '"' ? 'Unterminated string: missing closing \'"\'.' : 'Unterminated string: missing closing "\'".',
+          message: messages.t('menu.unterminatedString', c === '"' ? `'"'` : `"'"`),
           code: DiagnosticCode.MenuUnterminatedString,
           severity: 'error',
         });
@@ -156,7 +160,7 @@ export function lexMenu(text: string): MenuLexResult {
         problems.push({
           start,
           end: i,
-          message: `This unquoted word has ${i - start} characters; the engine aborts on words of ${MAX_WORD_LENGTH} or more. Quote it.`,
+          message: messages.t('menu.wordTooLong', String(i - start), String(MAX_WORD_LENGTH)),
           code: DiagnosticCode.MenuWordTooLong,
           severity: 'error',
         });
@@ -176,7 +180,7 @@ export function lexMenu(text: string): MenuLexResult {
           problems.push({
             start: run.start,
             end: run.end,
-            message: `The engine skips "_" in unquoted text, so ${written} is read as ${run.parts.join(' ')}. Quote it: "${written}".`,
+            message: messages.t('menu.unquotedUnderscore', written, run.parts.join(' ')),
             code: DiagnosticCode.MenuUnquotedUnderscore,
             severity: 'warning',
           });
