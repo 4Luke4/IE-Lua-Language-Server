@@ -14,7 +14,7 @@ Lua language support for the **Infinity Engine Enhanced Edition** games and the
 
 > [!NOTE]
 > This is an early version. It currently provides **syntax diagnostics**, **hover**,
-> **completion**, **semantic highlighting**, **formatting** (Lua and `.menu` files), **document symbols**,
+> **completion**, **signature help**, **semantic highlighting**, **formatting** (Lua and `.menu` files), **document symbols**,
 > **workspace symbols**, **folding**, **quick fixes** (`.menu` files), **LuaCATS doc comments**
 > in hover, completion and diagnostics, **go to definition** and **find references** across
 > the files of your workspace, and **rename** within a file; more is planned.
@@ -58,6 +58,12 @@ Lua language support for the **Infinity Engine Enhanced Edition** games and the
   After `:` or `.` on a local, it offers what that value surely has: the string library after a
   string, your own methods after a table that defines them, LuaJIT's methods after a string
   buffer.
+- **Signature help** while you type a call's arguments: the parameters of the function, with the
+  one you are in highlighted. It shows the manual's own heading for library functions
+  (`string.format (formatstring, ···)`; `s:rep(n)` on a string skips `s`), and your own functions as
+  you defined them, with the `---@param` description of the highlighted parameter. It works while the
+  call is not closed yet and in the Lua of `.menu` files. EEex and game functions show their name and a
+  link to the EEex documentation. Where the function is not certain, nothing is shown.
   Nothing the game lacks is suggested (`io`, `os`, `require`, coroutines). In `.menu` files,
   completion works inside the Lua only.
 - **Colors that show what each name is.** Parameters, local and global variables, functions,

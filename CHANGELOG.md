@@ -15,6 +15,24 @@ the extension live in [`docs/CHANGELOG.vsix.md`](docs/CHANGELOG.vsix.md).
 
 ### Added
 
+- Signature help (`textDocument/signatureHelp`, triggered by `(` and `,`, retriggered by `)`;
+  `src/server/signatureHelp/`, `src/server/syntax/callContext.ts`, `src/server/features/signatureHelp.ts`).
+  - The call comes from the tokens before the cursor, read backwards to the `(` nothing closes, because the
+    parser abandons a half-typed call such as `f(a, ` or `f(a, )`. Closed brackets and `function … end`
+    blocks are skipped, so the commas of a callback body are not arguments; the commas of a table
+    constructor or index around the cursor are not the call's.
+  - The callee is resolved with completion's candidates, so it is what hover describes: a function the
+    document defines (declaration as hover writes it, `@param` entries as parameter documentation), a library
+    function (the manual heading) or an EEex function (name and link). Variables that are not provably
+    functions and undocumented globals (`io`, `os`, `require`) have no signature.
+  - Parameters of library functions are read from the manual heading only when it is a single
+    `name(parameters)` form (`signatureHelp/headings.ts`); otherwise the signature has none. A unit test
+    checks every function and method of both libraries, and that every Lua 5.2 heading is read.
+  - The active parameter accounts for `self`: `s:rep(n)` against `string.rep (s, n [, sep])`, `Obj.m(o, x)`
+    against `function Obj:m(x)`, `o:f(x)` against `function Obj.f(self, x)`. It stays on a trailing vararg;
+    past the last parameter it is `null` for clients with `noActiveParameterSupport`, else not sent.
+  - Documentation in the client's preferred `signatureInformation.documentationFormat`; parameter labels
+    are offsets when the client has `labelOffsetSupport`.
 - GitHub Codespaces / Dev Containers support (`.devcontainer/`): a ready-to-go environment that runs the same
   Nix dev shell as CI. The Dependabot configuration also keeps the dev container up to date.
 

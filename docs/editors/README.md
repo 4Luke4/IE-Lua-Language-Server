@@ -58,7 +58,7 @@ node /path/to/server.js --stdio
 
   Outside VS Code there is no "Validate Current File" command, so prefer `type` or `saveAndType`.
 
-  | `runtime.lua` | Syntax is checked by, and hover, completion and semantic tokens describe |
+  | `runtime.lua` | Syntax is checked by, and hover, completion, signature help and semantic tokens describe |
   | --- | --- |
   | `lua52` (default) | the game's own Lua 5.2: its compiler, and its libraries |
   | `luajit` | the LuaJIT that EEex's experimental *Use LuaJIT* component installs: its parser, and its libraries, everything but `bit32`, plus `bit`, `jit`, and `ffi`, `string.buffer`, `table.new` and `table.clear` through `require` |
@@ -79,6 +79,7 @@ node /path/to/server.js --stdio
 | Rename | `textDocument/prepareRename`, `textDocument/rename` | Same file only; refused, with the reason as the error message, when the rename could change what the code does. |
 | Hover | `textDocument/hover` | Markdown or plain text, whichever the editor prefers (`hover.contentFormat`); the server's own words follow the editor's `locale`. See below. |
 | Completion | `textDocument/completion`, `completionItem/resolve` | Triggered by `.` and `:`. Documentation is sent on resolve (with the item, for names with a doc comment), in the editor's preferred `completionItem.documentationFormat`. See below. |
+| Signature help | `textDocument/signatureHelp` | Triggered by `(` and `,` (retriggered by `)`). Markdown or plain text, whichever the editor prefers (`signatureInformation.documentationFormat`); parameter labels are offsets into the signature when the editor supports them (`labelOffsetSupport`). See below. |
 | Semantic tokens | `textDocument/semanticTokens/full`, `/full/delta`, `/range` | Names only (keywords, strings and comments are left to the editor's highlighting). See below. |
 | Formatting | `textDocument/formatting`, `/rangeFormatting`, `/onTypeFormatting` | `.lua` files only. Keeps your line breaks; uses the editor's tab size and spaces/tabs option. See below. |
 | Quick fixes | `textDocument/codeAction` | `.menu` files only: kinds `quickfix` and `source.fixAll.ieLua`. Needs `codeActionLiteralSupport`. See below. |
@@ -114,6 +115,16 @@ detail and its documentation on resolve. Members are offered after `.` and `:` o
 (`string.`, `C:`) and after `("…"):`; there is no type inference, so fields of locals are not.
 Each item replaces the name around the cursor (`insertReplaceSupport` and
 `completionList.itemDefaults` are used when the editor has them).
+
+Signature help describes the function a call names, found the way completion finds a name, so it is what
+hover describes: a function the file defines (its declaration line and the `---@param` entries of its
+parameters), a library function (the manual's heading; a call such as `s:rep(n)` on a string or
+`o:f(x)` on `function Obj.f(self, x)` highlights the parameter after the receiver, and `Obj.m(o, x)` the one
+after `self`), or an EEex or game function (its name and link only: EEex-Docs does not state parameters). It
+works in a call that is not closed yet, and inside a callback passed to a call. Variables that are not
+provably functions, and names the server knows nothing about (`io`, `os`, `require`), get none. When no
+parameter is active (an extra argument) it sends `activeParameter: null` to editors that support it
+(`noActiveParameterSupport`).
 
 Semantic tokens classify every name in the Lua with standard token types (`namespace`,
 `function`, `method`, `variable`, `parameter`, `property`, `label`) and modifiers
@@ -161,6 +172,6 @@ type), `doc-param-unknown` (a `---@param` the function written below does not ha
 `doc-param-duplicate` (a parameter documented twice). Their messages follow the editor's
 `locale`, like hover.
 
-Symbols, folding, hover, completion, semantic tokens, formatting, quick fixes and navigation always reflect the current text, whatever `validate.mode` is.
+Symbols, folding, hover, completion, signature help, semantic tokens, formatting, quick fixes and navigation always reflect the current text, whatever `validate.mode` is.
 Navigation works on variables: table fields (`t.x`) and `goto` labels are not followed, and in a
 `.menu` file globals are shared by all its Lua, while locals stay in their own block or script.

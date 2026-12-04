@@ -27,6 +27,7 @@ import { markupFormat } from './features/markup.ts';
 import * as references from './features/references.ts';
 import * as rename from './features/rename.ts';
 import * as semanticTokens from './features/semanticTokens.ts';
+import * as signatureHelp from './features/signatureHelp.ts';
 import { analyzeFile, type IndexedFileFacts } from './features/workspaceFiles.ts';
 import * as workspaceSymbols from './features/workspaceSymbols.ts';
 import { createMessages } from './l10n.ts';
@@ -163,6 +164,12 @@ connection.onInitialize((params) => {
     defaultEditRange: completionCapabilities?.completionList?.itemDefaults?.includes('editRange') === true,
     messages,
   });
+  signatureHelp.register(connection, documents, {
+    cache: parsed,
+    settings,
+    ...signatureHelp.clientOptions(params.capabilities.textDocument?.signatureHelp),
+    messages,
+  });
   // One handler per notification: settings changes go to every feature that needs them.
   connection.onDidChangeConfiguration(({ settings }) => {
     // Diagnostics first: it drops the shared store's cached settings (SettingsStore.changed).
@@ -187,6 +194,7 @@ connection.onInitialize((params) => {
       workspaceSymbolProvider: true,
       hoverProvider: true,
       completionProvider: { triggerCharacters: [...completion.TRIGGER_CHARACTERS], resolveProvider: true },
+      signatureHelpProvider: { triggerCharacters: [...signatureHelp.TRIGGER_CHARACTERS], retriggerCharacters: [...signatureHelp.RETRIGGER_CHARACTERS] },
       ...(codeActionLiterals ? { codeActionProvider: { codeActionKinds: [...codeActions.CODE_ACTION_KINDS] } } : {}),
       semanticTokensProvider: { legend: semanticTokens.LEGEND, full: { delta: true }, range: true },
       ...formatting.staticCapabilities(formattingRegistration),

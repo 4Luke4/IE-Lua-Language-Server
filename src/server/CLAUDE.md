@@ -7,7 +7,7 @@ Scoped notes for the server process. The root [`CLAUDE.md`](../../CLAUDE.md) sti
 - **Never import `vscode`** (here or in `src/shared/`): the server runs in a separate process where the
   module does not exist. ESLint enforces it.
 - `server.ts`, `features/` and `settingsStore.ts` are the LSP-aware code (they import `vscode-languageserver`). Everything else (`syntax/`, `validation/`,
-  `hover/`, `completion/`, `semanticTokens/`, `codeActions/`, `docComments/`, `formatting/`, `workspace/`)
+  `hover/`, `completion/`, `signatureHelp/`, `semanticTokens/`, `codeActions/`, `docComments/`, `formatting/`, `workspace/`)
   is pure, takes plain data (and an injected `fs` in `workspace/`) and is unit-tested directly.
 - Parsing, indexing and diagnostics run here, never in the client. Honor `CancellationToken`s.
 
