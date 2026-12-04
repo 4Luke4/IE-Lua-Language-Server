@@ -9,6 +9,8 @@
   "codeAction.insertSpace": "在右反引号前插入空格",
   "codeAction.fixAllOfCode": "修复所有 {0} 问题",
   "codeAction.fixAll": "修复所有可自动修复的 IE Lua 问题",
+  "codeAction.removeDuplicateParam": "删除重复的 @param 标记",
+  "codeAction.removeUnknownParam": "删除函数中不存在的参数的 @param 标记",
   "doc.paramNameMissing": "{0} 需要参数名称，后跟类型。",
   "doc.paramTypeMissing": "{0} 需要在参数名称后指定类型。",
   "doc.typeMissing": "{0} 需要类型。",

@@ -82,7 +82,7 @@ node /path/to/server.js --stdio
 | Signature help | `textDocument/signatureHelp` | Triggered by `(` and `,` (retriggered by `)`). Markdown or plain text, whichever the editor prefers (`signatureInformation.documentationFormat`); parameter labels are offsets into the signature when the editor supports them (`labelOffsetSupport`). See below. |
 | Semantic tokens | `textDocument/semanticTokens/full`, `/full/delta`, `/range` | Names only (keywords, strings and comments are left to the editor's highlighting). See below. |
 | Formatting | `textDocument/formatting`, `/rangeFormatting`, `/onTypeFormatting` | `.lua` files only. Keeps your line breaks; uses the editor's tab size and spaces/tabs option. See below. |
-| Quick fixes | `textDocument/codeAction` | `.menu` files only: kinds `quickfix` and `source.fixAll.ieLua`. Needs `codeActionLiteralSupport`. See below. |
+| Quick fixes | `textDocument/codeAction` | `.menu` text and `---@param` doc-comment tags: kinds `quickfix` and `source.fixAll.ieLua`. Needs `codeActionLiteralSupport`. See below. |
 | Workspace symbols | `workspace/symbol` | Every `*.lua` and `*.menu` file under the workspace folders, plus open files. See below. |
 
 Workspace symbols, and go to definition and find references across files, need an editor that
@@ -159,6 +159,12 @@ report an error the misread text hid.
 The `source.fixAll.ieLua` action applies every fix of the file, whether or not diagnostics were
 published; ask for that kind (or `source.fixAll`) to run it on save, if your editor can request
 code actions on save. Action titles follow the editor's `locale`, like hover.
+
+Quick fixes also cover two doc-comment diagnostics, in Lua and `.menu` files: `doc-param-duplicate`
+and `doc-param-unknown` offer to remove the `---@param` line (and the `---|` lines that continue
+it). Removing text you wrote is never guessed for you: only a duplicate that repeats the first tag
+exactly is `isPreferred` and part of `source.fixAll.ieLua`; the others are offered on request.
+No fix is offered for `lua-syntax` or `doc-tag-malformed`, whose repair would be a guess.
 
 Hover and completion also show [LuaCATS](https://luals.github.io/wiki/annotations/) doc comments:
 a run of `---` lines, each alone on its line, directly above a `local function`, a `local` with

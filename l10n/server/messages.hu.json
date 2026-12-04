@@ -9,6 +9,8 @@
   "codeAction.insertSpace": "Szóköz beszúrása a záró fordított aposztróf elé",
   "codeAction.fixAllOfCode": "Az összes {0} probléma javítása",
   "codeAction.fixAll": "Az összes automatikusan javítható IE Lua-probléma javítása",
+  "codeAction.removeDuplicateParam": "A duplikált @param címke eltávolítása",
+  "codeAction.removeUnknownParam": "Az olyan paraméter @param címkéjének eltávolítása, amellyel a függvény nem rendelkezik",
   "doc.paramNameMissing": "A(z) {0} címkéhez paraméternév és utána típus szükséges.",
   "doc.paramTypeMissing": "A(z) {0} címkéhez típus szükséges a paraméternév után.",
   "doc.typeMissing": "A(z) {0} címkéhez típus szükséges.",

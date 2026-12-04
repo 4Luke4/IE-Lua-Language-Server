@@ -9,6 +9,8 @@
   "codeAction.insertSpace": "Inserir um espaço antes do acento grave de fechamento",
   "codeAction.fixAllOfCode": "Corrigir todos os problemas {0}",
   "codeAction.fixAll": "Corrigir todos os problemas do IE Lua que podem ser corrigidos automaticamente",
+  "codeAction.removeDuplicateParam": "Remover a marca @param duplicada",
+  "codeAction.removeUnknownParam": "Remover a marca @param de um parâmetro que a função não tem",
   "doc.paramNameMissing": "{0} precisa de um nome de parâmetro seguido de um tipo.",
   "doc.paramTypeMissing": "{0} precisa de um tipo após o nome do parâmetro.",
   "doc.typeMissing": "{0} precisa de um tipo.",

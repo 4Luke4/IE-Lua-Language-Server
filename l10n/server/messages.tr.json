@@ -9,6 +9,8 @@
   "codeAction.insertSpace": "Kapanış ters tırnağından önce boşluk ekle",
   "codeAction.fixAllOfCode": "Tüm {0} sorunlarını düzelt",
   "codeAction.fixAll": "Otomatik olarak düzeltilebilen tüm IE Lua sorunlarını düzelt",
+  "codeAction.removeDuplicateParam": "Yinelenen @param etiketini kaldır",
+  "codeAction.removeUnknownParam": "İşlevde bulunmayan bir parametrenin @param etiketini kaldır",
   "doc.paramNameMissing": "{0} için bir parametre adı ve ardından bir tür gerekir.",
   "doc.paramTypeMissing": "{0} için parametre adından sonra bir tür gerekir.",
   "doc.typeMissing": "{0} için bir tür gerekir.",

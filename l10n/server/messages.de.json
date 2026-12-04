@@ -9,6 +9,8 @@
   "codeAction.insertSpace": "Leerzeichen vor dem schließenden Backtick einfügen",
   "codeAction.fixAllOfCode": "Alle {0}-Probleme beheben",
   "codeAction.fixAll": "Alle automatisch behebbaren IE Lua-Probleme beheben",
+  "codeAction.removeDuplicateParam": "Doppeltes @param-Tag entfernen",
+  "codeAction.removeUnknownParam": "@param-Tag für einen Parameter entfernen, den die Funktion nicht hat",
   "doc.paramNameMissing": "{0} benötigt einen Parameternamen, gefolgt von einem Typ.",
   "doc.paramTypeMissing": "{0} benötigt einen Typ nach dem Parameternamen.",
   "doc.typeMissing": "{0} benötigt einen Typ.",

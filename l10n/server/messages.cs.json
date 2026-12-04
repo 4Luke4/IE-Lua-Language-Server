@@ -9,6 +9,8 @@
   "codeAction.insertSpace": "Vložit mezeru před uzavírací zpětný apostrof",
   "codeAction.fixAllOfCode": "Opravit všechny problémy {0}",
   "codeAction.fixAll": "Opravit všechny automaticky opravitelné problémy IE Lua",
+  "codeAction.removeDuplicateParam": "Odebrat duplicitní značku @param",
+  "codeAction.removeUnknownParam": "Odebrat značku @param pro parametr, který funkce nemá",
   "doc.paramNameMissing": "{0} vyžaduje název parametru a za ním typ.",
   "doc.paramTypeMissing": "{0} vyžaduje typ za názvem parametru.",
   "doc.typeMissing": "{0} vyžaduje typ.",

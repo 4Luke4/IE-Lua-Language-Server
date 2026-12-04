@@ -15,7 +15,7 @@ Lua language support for the **Infinity Engine Enhanced Edition** games and the
 > [!NOTE]
 > This is an early version. It currently provides **syntax diagnostics**, **hover**,
 > **completion**, **signature help**, **semantic highlighting**, **formatting** (Lua and `.menu` files), **document symbols**,
-> **workspace symbols**, **folding**, **quick fixes** (`.menu` files), **LuaCATS doc comments**
+> **workspace symbols**, **folding**, **quick fixes** (`.menu` files and doc comments), **LuaCATS doc comments**
 > in hover, completion and diagnostics, **go to definition** and **find references** across
 > the files of your workspace, and **rename** within a file; more is planned.
 
@@ -100,6 +100,10 @@ Lua language support for the **Infinity Engine Enhanced Edition** games and the
   backtick of a Lua block, from the light bulb (Ctrl+.). *Fix all IE Lua auto-fixable problems*
   fixes the whole file; to do it on every save, add
   `"editor.codeActionsOnSave": { "source.fixAll.ieLua": "explicit" }` to your settings.
+- **Quick fixes for doc comments.** Remove a `---@param` tag that is documented twice, or that names
+  a parameter the function does not have. Only a duplicate that repeats the first tag exactly is
+  part of *Fix all IE Lua auto-fixable problems* (which also runs on save), so saving never deletes documentation you wrote: the other removals (and the per-code
+  *Fix all … problems* actions you click yourself) are offered from the light bulb only. A mistyped parameter name is not renamed for you.
 - **Your own documentation from doc comments.** Write [LuaCATS](https://luals.github.io/wiki/annotations/)
   doc comments, the `---` style other Lua tools read, on the lines right above a function or
   variable:

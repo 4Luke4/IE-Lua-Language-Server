@@ -33,6 +33,21 @@ the extension live in [`docs/CHANGELOG.vsix.md`](docs/CHANGELOG.vsix.md).
     past the last parameter it is `null` for clients with `noActiveParameterSupport`, else not sent.
   - Documentation in the client's preferred `signatureInformation.documentationFormat`; parameter labels
     are offsets when the client has `labelOffsetSupport`.
+- Quick fixes for LuaCATS doc-comment diagnostics, in Lua and `.menu` files
+  (`src/server/codeActions/docFixes.ts`, `textChanges.ts`, `src/server/features/codeActions.ts`).
+  - `doc-param-duplicate` and `doc-param-unknown` offer the removal of the `---@param` line and of the
+    `---|` lines that continue it; description lines stay. Titles are translated into all 14 locales.
+  - Because the fix deletes user text, only a duplicate that repeats the first tag exactly (type, `?`,
+    description, and it has no `---|` lines of its own) is `isPreferred` and in `source.fixAll.ieLua`, so `editor.codeActionsOnSave` never loses
+    documentation. A differing duplicate and an unknown parameter (a typo or a parameter not added yet: the
+    repair would be a guess) are offered on request only.
+  - No fix for an unknown name written more than once (removing one tag would make the next unknown),
+    `doc-tag-malformed` (a type or name would be invented) or `lua-syntax`.
+  - Each set of edits is checked before it is offered: only whole `---@param`/`---|` lines go, the edited
+    text has exactly the doc problems the edits do not touch, and every doc block is unchanged apart from
+    the removed tags.
+  - The handler merges the `.menu` and doc fixes behind one candidate type; the text-change helpers moved to
+    `codeActions/textChanges.ts`.
 - GitHub Codespaces / Dev Containers support (`.devcontainer/`): a ready-to-go environment that runs the same
   Nix dev shell as CI. The Dependabot configuration also keeps the dev container up to date.
 

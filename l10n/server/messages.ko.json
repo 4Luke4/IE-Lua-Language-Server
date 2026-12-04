@@ -9,6 +9,8 @@
   "codeAction.insertSpace": "닫는 백틱 앞에 공백 삽입",
   "codeAction.fixAllOfCode": "모든 {0} 문제 해결",
   "codeAction.fixAll": "자동 수정 가능한 모든 IE Lua 문제 해결",
+  "codeAction.removeDuplicateParam": "중복된 @param 태그 제거",
+  "codeAction.removeUnknownParam": "함수에 없는 매개 변수의 @param 태그 제거",
   "doc.paramNameMissing": "{0}에는 매개 변수 이름과 그 뒤에 형식이 필요합니다.",
   "doc.paramTypeMissing": "{0}에는 매개 변수 이름 뒤에 형식이 필요합니다.",
   "doc.typeMissing": "{0}에는 형식이 필요합니다.",

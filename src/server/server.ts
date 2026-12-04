@@ -138,7 +138,11 @@ connection.onInitialize((params) => {
   rename.register(connection, documents, { cache: parsed, settings, documentChanges });
   const codeActionLiterals = codeActions.supportsCodeActionLiterals(params.capabilities.textDocument?.codeAction?.codeActionLiteralSupport);
   if (codeActionLiterals) {
-    codeActions.register(connection, documents, { messages, documentChanges });
+    codeActions.register(connection, documents, {
+      messages,
+      documentChanges,
+      parsed: async (document) => parsed.get(document, (await settings.get(document.uri)).runtime.lua),
+    });
   }
   workspaceSymbols.register(connection, documents, { cache: parsed, settings, index });
   const semanticTokensFeature = semanticTokens.register(

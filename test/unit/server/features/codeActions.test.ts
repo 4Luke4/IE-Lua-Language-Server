@@ -2,10 +2,16 @@ import assert from 'node:assert/strict';
 import { CodeActionKind, type CodeAction, type Diagnostic } from 'vscode-languageserver/node';
 import { TextDocument } from 'vscode-languageserver-textdocument';
 import { codeActions as compute, CODE_ACTION_KINDS, supportsCodeActionLiterals, wanted, type CodeActionDeps, type Pause } from '../../../../src/server/features/codeActions.ts';
+import { parseDocument } from '../../../../src/server/syntax/document.ts';
+import { documentKind } from '../../../../src/server/validation/validateText.ts';
 import { createMessages } from '../../../../src/server/l10n.ts';
 import { DIAGNOSTIC_SOURCE, FIX_ALL_KIND } from '../../../../src/shared/protocol.ts';
 
-const deps: CodeActionDeps = { messages: createMessages(undefined), documentChanges: false };
+const deps: CodeActionDeps = {
+  messages: createMessages(undefined),
+  documentChanges: false,
+  parsed: (document) => Promise.resolve(parseDocument(document.getText(), documentKind(document.uri, document.languageId), 'lua52')),
+};
 
 function menu(text: string, version = 1): TextDocument {
   return TextDocument.create('file:///w/UI.MENU', 'ie-menu', version, text);
@@ -119,9 +125,67 @@ describe('server/features/codeActions', () => {
     assert.deepEqual(summary((await codeActions(document, { context: { diagnostics: published } }, deps)).actions), ['Enclose in quotes [quickfix] "\\"My_Menu\\""']);
   });
 
-  it('offers nothing for Lua files', async () => {
-    const document = TextDocument.create('file:///w/a.lua', 'lua', 1, 'local My_Menu = 1');
-    assert.deepEqual((await codeActions(document, { context: { diagnostics: [], only: ['source', 'quickfix'] } }, deps)).actions, []);
+  it('offers nothing for a Lua file without fixable problems, whatever its syntax errors', async () => {
+    const document = TextDocument.create('file:///w/a.lua', 'lua', 1, 'local My_Menu = = 1');
+    const published = [diagnostic(document, 0, 5, 'lua-syntax')];
+    assert.deepEqual((await codeActions(document, { context: { diagnostics: published, only: ['source', 'quickfix'] } }, deps)).actions, []);
+  });
+
+  describe('doc comments', () => {
+    const TEXT = '---@param a number\n---@param a number\n---@param z number\nfunction f(a) end\n';
+    const lua = (text = TEXT) => TextDocument.create('file:///w/a.lua', 'lua', 1, text);
+    const published = (document: TextDocument) => [
+      diagnostic(document, 29, 30, 'doc-param-duplicate'),
+      diagnostic(document, 48, 49, 'doc-param-unknown'),
+    ];
+
+    it('offers the removal of a duplicate as preferred, and of an unknown @param as not preferred', async () => {
+      const document = lua();
+      const { actions } = await codeActions(document, { context: { diagnostics: published(document) } }, deps);
+      assert.deepEqual(
+        actions.map((action) => [action.title, action.isPreferred === true, action.diagnostics?.map((d) => d.code)]),
+        [
+          ['Remove the duplicate @param tag', true, ['doc-param-duplicate']],
+          ['Remove the @param tag for a parameter the function does not have', false, ['doc-param-unknown']],
+        ],
+      );
+    });
+
+    it('puts only the preferred removals in source.fixAll.ieLua', async () => {
+      const document = lua();
+      const { actions } = await codeActions(document, { context: { diagnostics: [], only: [FIX_ALL_KIND] } }, deps);
+      assert.equal(actions.length, 1);
+      const edits = Object.values(actions[0]?.edit?.changes ?? {}).flat();
+      assert.deepEqual(edits.map((edit) => [edit.range.start.line, edit.range.end.line, edit.newText]), [[1, 2, '']]);
+    });
+
+    it('offers no fix-all action when every fixable problem is a removal of user text', async () => {
+      const document = lua('---@param z number\nfunction f() end\n');
+      assert.deepEqual((await codeActions(document, { context: { diagnostics: [], only: ['source'] } }, deps)).actions, []);
+    });
+
+    it('offers a "fix all" of a code from its own diagnostics, with every problem of the code', async () => {
+      const document = lua('---@param a number\n---@param a number\n---@param a number\nfunction f(a) end\n');
+      const first = diagnostic(document, 29, 30, 'doc-param-duplicate');
+      const { actions } = await codeActions(document, { context: { diagnostics: [first] } }, deps);
+      assert.deepEqual(summary(actions), [
+        'Remove the duplicate @param tag [quickfix] ""',
+        'Fix all doc-param-duplicate problems [quickfix] "" ""',
+      ]);
+    });
+
+    it('ignores a diagnostic of another version of the text', async () => {
+      const document = lua('local x = 1\n' + TEXT);
+      assert.deepEqual((await codeActions(document, { context: { diagnostics: published(lua()) } }, deps)).actions, []);
+    });
+
+    it('fixes the doc comments of the Lua in a .menu file together with the menu problems', async () => {
+      const document = menu('name My_Menu\nonOpen `\n---@param a number\n---@param a number\nfunction f(a) end\n`\n');
+      const { actions, refused } = await codeActions(document, { context: { diagnostics: [], only: [FIX_ALL_KIND] } }, deps);
+      assert.deepEqual(refused, []);
+      assert.equal(actions.length, 1);
+      assert.deepEqual(summary(actions), ['Fix all IE Lua auto-fixable problems [source.fixAll.ieLua] "\\"My_Menu\\"" ""']);
+    });
   });
 
   it('sends versioned edits to clients that support documentChanges', async () => {

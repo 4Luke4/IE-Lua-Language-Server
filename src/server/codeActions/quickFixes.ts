@@ -1,5 +1,5 @@
 // Quick fixes for text the engine misreads in .menu files. Pure: no LSP or
-// `vscode` imports.
+// `vscode` imports. (The fixes for doc comments are in docFixes.ts.)
 //
 // Only fixes whose remedy IESDP states are offered ("MENU file format",
 // https://gibberlings3.github.io/iesdp/file_formats/ie_formats/menu_v1.htm):
@@ -22,8 +22,11 @@
 // text is lexed again, and its problems must be exactly the problems the edits do
 // not touch.
 
+import { applyChanges, combineChanges, overlaps, shifted, type TextChange } from './textChanges.ts';
 import { lexMenu } from '../validation/menuLexer.ts';
 import { DiagnosticCode, type Problem } from '../validation/types.ts';
+
+export { applyChanges, combineChanges, type TextChange };
 
 /** The diagnostic codes that have a quick fix. */
 export const FIXABLE_CODES = [
@@ -35,13 +38,6 @@ export type FixableCode = (typeof FIXABLE_CODES)[number];
 
 export function isFixableCode(code: unknown): code is FixableCode {
   return (FIXABLE_CODES as readonly unknown[]).includes(code);
-}
-
-/** A replacement of the half-open range `[start, end)` of the text by `newText`. */
-export interface TextChange {
-  readonly start: number;
-  readonly end: number;
-  readonly newText: string;
 }
 
 /** What a fix does, for its title. */
@@ -115,51 +111,6 @@ export function analyzeMenu(text: string): MenuFixAnalysis {
 /** The part of the text a fix depends on: its problem and the range it changes. */
 function span(fix: MenuFix): { start: number; end: number } {
   return { start: Math.min(fix.problem.start, fix.change.start), end: Math.max(fix.problem.end, fix.change.end) };
-}
-
-function overlaps(a: { start: number; end: number }, b: { start: number; end: number }): boolean {
-  return a.start < b.end && b.start < a.end;
-}
-
-/**
- * The changes of several fixes as one set: in document order, each distinct
- * change once (a long word in a run with `_` has the run's change), and a change
- * that overlaps one already kept is dropped, the wider one kept first.
- */
-export function combineChanges(fixes: readonly MenuFix[]): TextChange[] {
-  const ordered = [...fixes]
-    .map((fix) => fix.change)
-    .sort((a, b) => a.start - b.start || b.end - a.end);
-  const kept: TextChange[] = [];
-  for (const change of ordered) {
-    const last = kept.at(-1);
-    if (last && last.start === change.start && last.end === change.end && last.newText === change.newText) continue;
-    // Insertions (empty ranges) conflict with a change that covers their position.
-    const reach = { start: change.start, end: Math.max(change.end, change.start + 1) };
-    if (kept.some((other) => overlaps({ start: other.start, end: Math.max(other.end, other.start + 1) }, reach))) continue;
-    kept.push(change);
-  }
-  return kept;
-}
-
-/** `text` with `changes` (in document order, not overlapping) applied. */
-export function applyChanges(text: string, changes: readonly TextChange[]): string {
-  let result = '';
-  let at = 0;
-  for (const change of changes) {
-    result += text.slice(at, change.start) + change.newText;
-    at = change.end;
-  }
-  return result + text.slice(at);
-}
-
-/** Where `offset` of the original text is after `changes`, for an offset outside every changed range. */
-function shifted(offset: number, changes: readonly TextChange[]): number {
-  let delta = 0;
-  for (const change of changes) {
-    if (change.end <= offset) delta += change.newText.length - (change.end - change.start);
-  }
-  return offset + delta;
 }
 
 function sameProblem(a: Problem, b: Problem): boolean {

@@ -76,7 +76,38 @@ suite('Code actions', () => {
     await vscode.commands.executeCommand('workbench.action.revertAndCloseActiveEditor');
   });
 
-  test('offers no IE Lua code actions for Lua files', async () => {
+  /** doccomments.lua, validated: its unknown `@param missing` (line 13) and duplicate `@param name` (line 15). */
+  async function docFixture(): Promise<{ uri: vscode.Uri; unknown: vscode.Diagnostic; duplicate: vscode.Diagnostic }> {
+    const uri = await openFixture('doccomments.lua');
+    await vscode.commands.executeCommand('ieLua.validateDocument', uri);
+    const diagnostics = await waitForDiagnostics(uri, (found) => found.some((d) => d.code === 'doc-param-duplicate'));
+    const unknown = diagnostics.find((d) => d.code === 'doc-param-unknown');
+    const duplicate = diagnostics.find((d) => d.code === 'doc-param-duplicate');
+    assert.ok(unknown && duplicate, 'doc-comment diagnostics missing');
+    return { uri, unknown, duplicate };
+  }
+
+  test('offers to remove a duplicate @param as the preferred fix, and an unknown one only on request', async () => {
+    const { uri, unknown, duplicate } = await docFixture();
+    const quickFixes = async (diagnostic: vscode.Diagnostic) => (await actionsAt(uri, diagnostic.range)).filter((action) => action.kind?.value === 'quickfix');
+    assert.deepEqual(
+      (await quickFixes(duplicate)).map((action) => [action.title, action.isPreferred === true, editsOf(action.edit, uri)]),
+      [['Remove the duplicate @param tag', true, ['15:0 ']]],
+    );
+    assert.deepEqual(
+      (await quickFixes(unknown)).map((action) => [action.title, action.isPreferred === true, editsOf(action.edit, uri)]),
+      [['Remove the @param tag for a parameter the function does not have', false, ['13:0 ']]],
+    );
+  });
+
+  test('source.fixAll.ieLua removes redundant duplicates but never an unknown @param', async () => {
+    const { uri } = await docFixture();
+    const [fixAll, ...others] = await actionsAt(uri, new vscode.Range(0, 0, 20, 0), FIX_ALL_KIND);
+    assert.deepEqual(others, []);
+    assert.deepEqual(editsOf(fixAll?.edit, uri), ['15:0 ']);
+  });
+
+  test('offers no IE Lua code actions for Lua files without fixable problems', async () => {
     const uri = fixtureUri('valid.lua');
     await openFixture('valid.lua');
     const actions = await actionsAt(uri, new vscode.Range(0, 0, 1, 0), 'source');
