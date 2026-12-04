@@ -42,11 +42,11 @@ export interface CompletionSite {
 
 const isNameCharacter = (c: string | undefined): boolean => c !== undefined && /[A-Za-z0-9_]/.test(c);
 
-const isSymbol = (token: Token | undefined, value: string): boolean => token?.type === 'symbol' && token.value === value;
-const isKeyword = (token: Token | undefined, value: string): boolean => token?.type === 'keyword' && token.value === value;
+export const isSymbol = (token: Token | undefined, value: string): boolean => token?.type === 'symbol' && token.value === value;
+export const isKeyword = (token: Token | undefined, value: string): boolean => token?.type === 'keyword' && token.value === value;
 
 /** Whether the cursor is inside a comment that `lex` cut at the cursor (`to`). */
-function inComment(comments: readonly Comment[], errors: readonly ParseError[], offset: number): boolean {
+export function inComment(comments: readonly Comment[], errors: readonly ParseError[], offset: number): boolean {
   const last = comments.at(-1);
   if (last?.end !== offset) return false;
   // A `--` comment runs to the end of the line; a long one only until it is closed.
@@ -85,7 +85,7 @@ function isDeclaration(tokens: readonly Token[], index: number): boolean {
 }
 
 /** The context after the `.` or `:` at `tokens[index]`, or `undefined` when there is none to offer. */
-function memberContext(tokens: readonly Token[], index: number): CompletionContext | undefined {
+export function memberContext(tokens: readonly Token[], index: number): CompletionContext | undefined {
   const operator = tokens[index]?.value === ':' ? ':' : '.';
   let i = index - 1;
   if (operator === ':' && isSymbol(tokens[i], ')') && tokens[i - 1]?.type === 'string' && isSymbol(tokens[i - 2], '(')) {
