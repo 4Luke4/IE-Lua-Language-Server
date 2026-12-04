@@ -35,6 +35,12 @@ describe('server/codeActions/docFixes', () => {
     }
   });
 
+  it('does not prefer a duplicate that has `---|` lines of its own, which would be lost', () => {
+    const text = '---@param mode string\n---|"a"\n---@param mode string\n---|"b"\nfunction f(mode) end\n';
+    assert.deepEqual(CODES(text), ['doc-param-duplicate:false:false']);
+    assert.equal(fixed(text), '---@param mode string\n---|"a"\nfunction f(mode) end\n');
+  });
+
   it('offers the removal of an unknown @param on request only: never preferred, never in fix-all', () => {
     const text = '---@param b number\nfunction f(a) end\n';
     assert.deepEqual(CODES(text), ['doc-param-unknown:false:false']);

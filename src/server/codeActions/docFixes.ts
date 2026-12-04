@@ -7,7 +7,7 @@
 //
 // | Code                  | Fix                                | Preferred, and in fix-all             |
 // | --------------------- | ---------------------------------- | ------------------------------------- |
-// | `doc-param-duplicate` | remove the second and later tag    | only if it repeats the first exactly  |
+// | `doc-param-duplicate` | remove the second and later tag    | only if it repeats the first exactly, with no `---|` lines of its own |
 // | `doc-param-unknown`   | remove the tag naming no parameter | never                                 |
 //
 // - A repeated tag is ignored by hover and completion (the first one is used), so removing a
@@ -123,7 +123,8 @@ export function analyzeDocFixes(document: ParsedDocument, messages: Messages): D
     const removal = removeTag(document.text, block, problem.start);
     if (!removal) continue;
     const first = sameName[0];
-    const identical = first !== undefined && first.type === tag.type && first.optional === tag.optional && first.description === tag.description;
+    // The `---|` lines that go with the tag are text too: a copy that has some is never provably redundant.
+    const identical = first !== undefined && first.type === tag.type && first.optional === tag.optional && first.description === tag.description && removal.lines === 1;
     const duplicate = problem.code === DiagnosticCode.DocParamDuplicate;
     fixes.push({
       problem: { ...problem, code: problem.code },

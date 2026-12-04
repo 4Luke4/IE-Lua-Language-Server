@@ -38,7 +38,7 @@ the extension live in [`docs/CHANGELOG.vsix.md`](docs/CHANGELOG.vsix.md).
   - `doc-param-duplicate` and `doc-param-unknown` offer the removal of the `---@param` line and of the
     `---|` lines that continue it; description lines stay. Titles are translated into all 14 locales.
   - Because the fix deletes user text, only a duplicate that repeats the first tag exactly (type, `?`,
-    description) is `isPreferred` and in `source.fixAll.ieLua`, so `editor.codeActionsOnSave` never loses
+    description, and it has no `---|` lines of its own) is `isPreferred` and in `source.fixAll.ieLua`, so `editor.codeActionsOnSave` never loses
     documentation. A differing duplicate and an unknown parameter (a typo or a parameter not added yet: the
     repair would be a guess) are offered on request only.
   - No fix for an unknown name written more than once (removing one tag would make the next unknown),
